@@ -887,11 +887,20 @@ def main():
     ch_dir = build_lark_chapters_docx(pages_data)
     clean_dir = build_lark_clean_dir(pages_data)
 
+    # 同步脱敏后的可视化实测简报 HTML 至 dist/ 与 dist/lark_clean/
+    brief_src = ROOT / "04-沙盒实测与病例库/可视化实测简报.html"
+    if brief_src.exists():
+        brief_clean = sanitize_text(brief_src.read_text(encoding="utf-8"))
+        assert_clean(brief_clean, "可视化实测简报.html")
+        (DIST / "可视化实测简报.html").write_text(brief_clean, encoding="utf-8")
+        (clean_dir / "可视化实测简报.html").write_text(brief_clean, encoding="utf-8")
+
     print("OK! 飞书与 Dola Work 脱敏打包完成（隐私零泄露校验通过）：")
     print(f"  1. {ch_dir}/  ({len(pages_data)} 篇按章精排 .docx，供飞书『批量导入』)")
     print(f"  2. {docx_out}  ({docx_out.stat().st_size / 1024 / 1024:.2f} MB)")
     print(f"  3. {html_out}  ({html_out.stat().st_size / 1024 / 1024:.2f} MB)")
-    print(f"  4. {clean_dir}/  (含 UPDATE_LOG.md 与 DOLA_PROMPT.txt)")
+    print(f"  4. {DIST / '可视化实测简报.html'}  (纯内联 SVG 汇报简报，零外链)")
+    print(f"  5. {clean_dir}/  (含 UPDATE_LOG.md、DOLA_PROMPT.txt 与 可视化实测简报.html)")
 
 
 if __name__ == "__main__":
