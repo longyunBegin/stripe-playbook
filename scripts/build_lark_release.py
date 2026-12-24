@@ -11,11 +11,14 @@ Stripe Playbook · Lark（飞书）云盘脱敏单一入口打包脚本
 """
 
 import base64
+import hashlib
 import html
 import json
 import os
 import re
+import shutil
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -621,6 +624,113 @@ def build_lark_docx(pages_data: list) -> Path:
     return out_path
 
 
+# ==========================================================================
+# 3. Dola Work 专属纯净同步舱（dist/lark_clean/ + 自动比对 UPDATE_LOG.md）
+# ==========================================================================
+def build_lark_clean_dir(pages_data: list) -> Path:
+    clean_root = DIST / "lark_clean"
+    state_path = DIST / ".lark_sync_state.json"
+    log_path = clean_root / "UPDATE_LOG.md"
+
+    prev_state = {}
+    if state_path.exists():
+        try:
+            prev_state = json.loads(state_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev_state = {}
+
+    prev_hashes = prev_state.get("hashes", {})
+    prev_rev = int(prev_state.get("revision", 0))
+    prev_log_entries = prev_state.get("entries", [])
+
+    if clean_root.exists():
+        shutil.rmtree(clean_root)
+    clean_root.mkdir(parents=True, exist_ok=True)
+
+    new_hashes = {}
+    added = []
+    updated = []
+    copied_imgs = set()
+
+    for pdata in pages_data:
+        rel = pdata["rel"]
+        content = pdata["md"]
+        assert_clean(content, f"lark_clean/{rel}")
+
+        dest = clean_root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(content, encoding="utf-8")
+
+        h = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        new_hashes[rel] = h
+        if rel not in prev_hashes:
+            added.append(pdata["title"])
+        elif prev_hashes[rel] != h:
+            updated.append(pdata["title"])
+
+        for m in re.finditer(r"!\[[^\]]*\]\(([^)]+)\)", content):
+            img_src = resolve_img(rel, m.group(1))
+            img_rel_from_root = img_src.relative_to(ROOT)
+            img_dest = clean_root / img_rel_from_root
+            if str(img_dest) not in copied_imgs:
+                img_dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(img_src, img_dest)
+                copied_imgs.add(str(img_dest))
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+    if added or updated or prev_rev == 0:
+        rev = prev_rev + 1
+        if prev_rev == 0:
+            summary = f"完成全量知识手册基线整理（共 {len(pages_data)} 篇文档、{len(copied_imgs)} 张实测与架构图）。"
+        else:
+            parts = []
+            if added:
+                parts.append("新增：" + "、".join(added))
+            if updated:
+                parts.append("更新：" + "、".join(updated))
+            summary = "；".join(parts) + "。"
+        prev_log_entries.insert(0, {"rev": f"r{rev}", "time": now_str, "summary": summary})
+        prev_rev = rev
+
+    log_lines = [
+        "# Stripe Playbook · 迭代变更日志",
+        "",
+        "> 本日志随每次手册发布自动生成，用于向团队与 Dola Work 同步最新迭代轨迹。",
+        "",
+        f"- **当前版本**：`r{prev_rev}`",
+        f"- **最近更新**：`{prev_log_entries[0]['time'] if prev_log_entries else now_str}`",
+        f"- **收录规模**：共 {len(pages_data)} 篇文档，{len(copied_imgs)} 张实测与机制配图",
+        "",
+        "## 历史迭代记录",
+        "",
+    ]
+    for e in prev_log_entries:
+        log_lines.append(f"- **{e['time']}（{e['rev']}）**：{e['summary']}")
+    log_text = "\n".join(log_lines) + "\n"
+    assert_clean(log_text, "lark_clean/UPDATE_LOG.md")
+    log_path.write_text(log_text, encoding="utf-8")
+
+    dola_prompt = (
+        "# Dola Work 专属项目规则（复制到项目说明）\n\n"
+        "1. 本项目所有 Stripe 业务与技术资料均以当前飞书知识库文档与本同步目录为唯一事实来源。\n"
+        "2. 每次同步、汇总或写周报时，只引用业务版本号（如 r1/r2）、更新日期、章节标题与实测数据。\n"
+        "3. 严禁在飞书文档、周报或群消息中添加任何外部代码仓库链接或本地文件路径。\n\n"
+        "---\n\n"
+        "# 每次迭代后发给 Dola Work（本地电脑模式）的固定同步指令\n\n"
+        "读取本目录中的 UPDATE_LOG.md，查看最新版本相对上一版新增和修改了哪些章节：\n"
+        "1. 把最新改动同步更新到我飞书云盘/知识库里的同一篇《Stripe Playbook》文档中（保持原文档链接不变，不要新建副本）；\n"
+        "2. 将本次迭代变更整理成 3 条简明工作周报要点发给我。\n"
+    )
+    assert_clean(dola_prompt, "lark_clean/DOLA_PROMPT.txt")
+    (clean_root / "DOLA_PROMPT.txt").write_text(dola_prompt, encoding="utf-8")
+
+    state_path.write_text(
+        json.dumps({"revision": prev_rev, "hashes": new_hashes, "entries": prev_log_entries[:50]}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return clean_root
+
+
 def main():
     DIST.mkdir(parents=True, exist_ok=True)
     page_map = {rel: f"p{idx}" for idx, (_, _, rel) in enumerate(MANIFEST)}
@@ -646,10 +756,12 @@ def main():
 
     html_out = build_offline_html(pages_data)
     docx_out = build_lark_docx(pages_data)
+    clean_dir = build_lark_clean_dir(pages_data)
 
-    print("OK! 飞书脱敏单一入口打包完成（隐私零泄露校验通过）：")
+    print("OK! 飞书与 Dola Work 脱敏打包完成（隐私零泄露校验通过）：")
     print(f"  1. {docx_out}  ({docx_out.stat().st_size / 1024 / 1024:.2f} MB)")
     print(f"  2. {html_out}  ({html_out.stat().st_size / 1024 / 1024:.2f} MB)")
+    print(f"  3. {clean_dir}/  (含 UPDATE_LOG.md 与 DOLA_PROMPT.txt)")
 
 
 if __name__ == "__main__":
