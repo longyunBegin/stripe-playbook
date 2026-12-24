@@ -11,6 +11,7 @@ Stripe Playbook · Lark（飞书）云盘脱敏单一入口打包脚本
 """
 
 import base64
+import difflib
 import hashlib
 import html
 import json
@@ -758,6 +759,7 @@ def build_lark_chapters_docx(pages_data: list) -> Path:
 def build_lark_clean_dir(pages_data: list) -> Path:
     clean_root = DIST / "lark_clean"
     state_path = DIST / ".lark_sync_state.json"
+    snap_dir = DIST / ".lark_prev_snapshot"
     log_path = clean_root / "UPDATE_LOG.md"
 
     prev_state = {}
@@ -778,6 +780,7 @@ def build_lark_clean_dir(pages_data: list) -> Path:
     new_hashes = {}
     added = []
     updated = []
+    diff_blocks = []
     copied_imgs = set()
 
     for pdata in pages_data:
@@ -792,9 +795,19 @@ def build_lark_clean_dir(pages_data: list) -> Path:
         h = hashlib.sha256(content.encode("utf-8")).hexdigest()
         new_hashes[rel] = h
         if rel not in prev_hashes:
-            added.append(pdata["title"])
+            added.append((rel, pdata["title"]))
+            diff_blocks.append(f"### [新增] {pdata['title']} (`{rel}`)\n\n整篇为新增内容，请按映射表写入或挂载到对应飞书目录。\n")
         elif prev_hashes[rel] != h:
-            updated.append(pdata["title"])
+            updated.append((rel, pdata["title"]))
+            old_snap = snap_dir / rel
+            if old_snap.exists():
+                old_lines = old_snap.read_text(encoding="utf-8").splitlines()
+                new_lines = content.splitlines()
+                udiff = list(difflib.unified_diff(old_lines, new_lines, fromfile="上一版", tofile="本次更新", n=2, lineterm=""))
+                diff_preview = "\n".join(udiff[:200])
+                diff_blocks.append(f"### [修改] {pdata['title']} (`{rel}`)\n\n```diff\n{diff_preview}\n```\n")
+            else:
+                diff_blocks.append(f"### [修改] {pdata['title']} (`{rel}`)\n\n内容已更新，请以本次 `lark_clean/{rel}` 为准增量同步。\n")
 
         for m in re.finditer(r"!\[[^\]]*\]\(([^)]+)\)", content):
             img_src = resolve_img(rel, m.group(1))
@@ -813,13 +826,14 @@ def build_lark_clean_dir(pages_data: list) -> Path:
         else:
             parts = []
             if added:
-                parts.append("新增：" + "、".join(added))
+                parts.append("新增：" + "、".join(t for _, t in added))
             if updated:
-                parts.append("更新：" + "、".join(updated))
+                parts.append("更新：" + "、".join(t for _, t in updated))
             summary = "；".join(parts) + "。"
         prev_log_entries.insert(0, {"rev": f"r{rev}", "time": now_str, "summary": summary})
         prev_rev = rev
 
+    # 1. UPDATE_LOG.md
     log_lines = [
         "# Stripe Playbook · 迭代变更日志",
         "",
@@ -838,19 +852,63 @@ def build_lark_clean_dir(pages_data: list) -> Path:
     assert_clean(log_text, "lark_clean/UPDATE_LOG.md")
     log_path.write_text(log_text, encoding="utf-8")
 
+    # 2. LATEST_DIFF.md（精准段落级增量清单，供 Dola Work 手术刀式更新飞书文档）
+    if diff_blocks:
+        diff_text = (
+            f"# 本次增量变动明细（版本 r{prev_rev} · {now_str}）\n\n"
+            "> 仅列出相对上一版发生新增或修改的章节，未列出的章节无需触碰。\n\n"
+            + "\n".join(diff_blocks)
+        )
+    else:
+        diff_text = f"# 本次增量变动明细（版本 r{prev_rev} · {now_str}）\n\n本次打包较上一版无正文变动，无需更新飞书文档。\n"
+    assert_clean(diff_text, "lark_clean/LATEST_DIFF.md")
+    (clean_root / "LATEST_DIFF.md").write_text(diff_text, encoding="utf-8")
+
+    # 3. DOLA_MAP_TEMPLATE.md（本地脱敏路径 ↔ 飞书改名后文档映射表模板）
+    map_lines = [
+        "# 本地章节 ↔ 飞书云文档映射表（Dola Work 首次扫描填写）",
+        "",
+        "> 说明：飞书云盘内的目录层级与文档名称已按工作习惯自定义调整，后续所有增量更新均严格按本表匹配目标云文档，严禁修改飞书目录结构、重命名文档或新建副本。",
+        "",
+        "| 编号 | 本地脱敏相对路径 | 主题内容 | 飞书现有文档标题（Dola 填写） | 飞书文档链接（Dola 填写） |",
+        "|---|---|---|---|---|",
+    ]
+    for idx, pdata in enumerate(pages_data):
+        map_lines.append(f"| {idx:02d} | `{pdata['rel']}` | {pdata['title']} | （待匹配） | （待填入） |")
+    map_text = "\n".join(map_lines) + "\n"
+    assert_clean(map_text, "lark_clean/DOLA_MAP_TEMPLATE.md")
+    (clean_root / "DOLA_MAP_TEMPLATE.md").write_text(map_text, encoding="utf-8")
+
+    # 4. DOLA_PROMPT.txt（首次建映射 + 日常增量更新两段即拷即用指令）
     dola_prompt = (
-        "# Dola Work 专属项目规则（复制到项目说明）\n\n"
-        "1. 本项目所有 Stripe 业务与技术资料均以当前飞书知识库文档与本同步目录为唯一事实来源。\n"
-        "2. 每次同步、汇总或写周报时，只引用业务版本号（如 r1/r2）、更新日期、章节标题与实测数据。\n"
-        "3. 严禁在飞书文档、周报或群消息中添加任何外部代码仓库链接或本地文件路径。\n\n"
-        "---\n\n"
-        "# 每次迭代后发给 Dola Work（本地电脑模式）的固定同步指令\n\n"
-        "读取本目录中的 UPDATE_LOG.md，查看最新版本相对上一版新增和修改了哪些章节：\n"
-        "1. 把最新改动同步更新到我飞书云盘/知识库里的同一篇《Stripe Playbook》文档中（保持原文档链接不变，不要新建副本）；\n"
-        "2. 将本次迭代变更整理成 3 条简明工作周报要点发给我。\n"
+        "============================================================\n"
+        "【步骤一 · 首次初始化（现在发给 Dola Work，只发这一次）】\n"
+        "============================================================\n"
+        "请开启本地电脑模式并结合我的飞书云盘「学习成果」目录，完成以下一次性初始化：\n"
+        "1. 读取本地目录 `dist/lark_clean/DOLA_MAP_TEMPLATE.md` 中的 23 篇章节清单；\n"
+        "2. 扫描我飞书云盘「学习成果」目录及子目录下已导入并重命名后的云文档，按内容语义把每一篇本地章节与我飞书里对应的云文档一一匹配；\n"
+        "3. 输出一份完整的《Stripe Playbook 映射表》（本地相对路径 ↔ 飞书现有文档名与链接）保存在本项目上下文中（或存为我飞书里的私密文档）。\n"
+        "【硬性约束】\n"
+        "- 后续所有同步都严格按映射表定位目标文档，绝不修改我调整好的飞书目录结构与文档名称，绝不新建重复副本；\n"
+        "- 全程只保留业务版本号（如 r1/r2）、更新日期与实测内容，严禁写入任何外部代码仓库链接或本地文件路径。\n\n"
+        "============================================================\n"
+        "【步骤二 · 以后每次本地迭代后的固定增量更新口令】\n"
+        "============================================================\n"
+        "读取本地目录 `dist/lark_clean/UPDATE_LOG.md` 和 `dist/lark_clean/LATEST_DIFF.md`：\n"
+        "1. 根据我们的《Stripe Playbook 映射表》，只定位本次发生新增或修改的那几篇飞书云文档（未变动的文档完全不要碰）；\n"
+        "2. 参照 `LATEST_DIFF.md` 中的具体增删改内容，对对应飞书云文档做局部增量更新，完整保留我原有的飞书目录、文档名与原生精排格式（高亮块/代码块/流程图）；\n"
+        "3. 把本次迭代的变更要点整理成 3 条简明工作周报发给我。\n"
     )
     assert_clean(dola_prompt, "lark_clean/DOLA_PROMPT.txt")
     (clean_root / "DOLA_PROMPT.txt").write_text(dola_prompt, encoding="utf-8")
+
+    # 保存本次脱敏快照供下次生成精准 diff
+    if snap_dir.exists():
+        shutil.rmtree(snap_dir)
+    for pdata in pages_data:
+        sp = snap_dir / pdata["rel"]
+        sp.parent.mkdir(parents=True, exist_ok=True)
+        sp.write_text(pdata["md"], encoding="utf-8")
 
     state_path.write_text(
         json.dumps({"revision": prev_rev, "hashes": new_hashes, "entries": prev_log_entries[:50]}, ensure_ascii=False, indent=2),
