@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>吃透 Stripe · Stripe Playbook</title>
+  <meta name="description" content="从第一性原理与真实沙盒实测出发的 Stripe 业务与技术全景手册" />
+  <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css" />
+  <style>
+    :root {
+      --theme-color: #635bff;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+    .markdown-section img {
+      border-radius: 6px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body class="loading">
+  <div id="app">正在加载 Stripe Playbook…</div>
+  <script>
+    window.$docsify = {
+      name: 'Stripe Playbook',
+      repo: 'https://github.com/longyunBegin/stripe-playbook',
+      loadSidebar: true,
+      subMaxLevel: 2,
+      auto2top: true,
+      relativePath: true,
+      search: {
+        maxAge: 86400000,
+        paths: 'auto',
+        placeholder: '搜索章节、术语或实测卡（如 VAMP / 拒付 / Webhook）',
+        noData: '未找到匹配内容',
+        depth: 3
+      },
+      mermaidConfig: {
+        querySelector: '.mermaid'
+      }
+    };
+  </script>
+  <script src="//cdn.jsdelivr.net/npm/docsify@5"></script>
+  <script src="//cdn.jsdelivr.net/npm/docsify@5/dist/plugins/search.min.js"></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    window.mermaid = mermaid;
+  </script>
+  <script src="//unpkg.com/docsify-mermaid@2.0.1/dist/docsify-mermaid.js"></script>
+</body>
+</html>
