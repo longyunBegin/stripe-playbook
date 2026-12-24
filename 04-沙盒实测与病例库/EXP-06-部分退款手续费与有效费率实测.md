@@ -19,4 +19,4 @@
 1. 同一笔 `Charge`（`ch_3Uq765BaNl2Bn8ju1llWEBxE`）支持多次部分退款，累计退 `5000` 后 `Charge.refunded` 仍为 **`false`**（仅全额退完才为 `true`），对账和业务判断必须看 `amount_refunded` 而非只看布尔位 `refunded`。
 2. 两次部分退款的 `fee` 均为 **`0`**（不按比例退还原始手续费）。结果是留存的 50 美元实收扛下了全部 3.20 美元手续费，**真实有效费率从 3.20% 直接翻倍到 `6.4%`**。
 
-![部分退款与多币种有效费率翻倍对比](assets/exp06_07_08_batch2_visual.png)
+![部分退款与多币种有效费率翻倍对比](../assets/exp06_07_08_batch2_visual.png)

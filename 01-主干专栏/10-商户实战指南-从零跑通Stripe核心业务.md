@@ -7,7 +7,7 @@
 
 前面 00 到 09 章讲透了 Stripe 底层的金融约束、交互逻辑、账本对账和风控边界。这一章完全切换成**商户操盘手视角**：假设你今天刚注册好 Stripe 账号，准备给自己的电商、SaaS 或多边平台收第一笔钱，到底该按什么顺序配置后台、选哪种接入方式、怎么跑日常运营和财务对账，才能既不踩封号坑、又不白花冤枉钱。
 
-![商户从0到1跑通Stripe六步全景路线图](../04-沙盒实测与病例库/assets/merchant_onboarding_blueprint.png)
+![商户从0到1跑通Stripe六步全景路线图](../assets/merchant_onboarding_blueprint.png)
 
 ---
 
@@ -31,7 +31,7 @@
 
 Stripe 提供三种收钱的前端形态。**核心决策原则不是“哪种技术更酷”，而是“用最低研发成本先跑通转化率和 PCI 合规”**：
 
-![商户收银台三选一与三大业务对象对照图](../04-沙盒实测与病例库/assets/merchant_integration_decision_matrix.png)
+![商户收银台三选一与三大业务对象对照图](../assets/merchant_integration_decision_matrix.png)
 
 | 接法 | 你要写多少代码 | 最适合的商户阶段 | 底层利弊 |
 |---|---|---|---|
@@ -59,9 +59,9 @@ Stripe 提供三种收钱的前端形态。**核心决策原则不是“哪种�
 flowchart LR
     A["1. 后台建 Product + Price<br/>（如 Pro 月付 $29 / 年付 $290）"] --> B["2. 用户下单创建 Subscription<br/>（自动绑卡 + 生成首期 Invoice）"]
     B --> C["3. 每月到期自动出 Invoice<br/>并驱动 PaymentIntent 扣款"]
-    C -- "扣款成功" --> D["推送 invoice.paid<br/>服务端延长会员有效期"]
-    C -- "余额不足/卡过期" --> E["触发 Smart Retries 自动催缴<br/>+ 发邮件让用户换卡"]
-    E -- "多次失败" --> F["推送 customer.subscription.deleted<br/>自动停权止损"]
+    C -->|"扣款成功"| D["推送 invoice.paid<br/>服务端延长会员有效期"]
+    C -->|"余额不足/卡过期"| E["触发 Smart Retries 自动催缴<br/>+ 发邮件让用户换卡"]
+    E -->|"多次失败"| F["推送 customer.subscription.deleted<br/>自动停权止损"]
 ```
 
 **做 SaaS 必开的两个“保命开关”**（Dashboard → `Settings` → `Billing`）：
@@ -96,7 +96,7 @@ flowchart LR
 
 把钱收进来只是前半段。真到运营阶段，商户往外付钱分**三条完全不同的资金链路**，每条线的规则和坑位都不同：
 
-![Stripe商户收款-三路出款-三方对账全闭环图](../04-沙盒实测与病例库/assets/merchant_payin_payout_recon_loop.png)
+![Stripe商户收款-三路出款-三方对账全闭环图](../assets/merchant_payin_payout_recon_loop.png)
 
 ### 出款链路 A：提现给自己（`Payout` → 对公银行账户）
 - **配置入口**：Dashboard → `Settings` → `External payout accounts and scheduling`。

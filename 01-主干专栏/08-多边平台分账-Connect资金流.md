@@ -18,21 +18,21 @@ Stripe Connect 的本质，就是让你**只发分账指令，手不碰属于卖
 flowchart TB
     subgraph M1 ["1. Direct Charges (直连收款)"]
         direction LR
-        B1["买家"] -- "付 100" --> S1["子商户账户<br/>扣 Stripe 费 / 扛拒付"]
-        S1 -- "抽佣 Application Fee" --> P1["平台账户"]
+        B1["买家"] -->|"付 100"| S1["子商户账户<br/>扣 Stripe 费 / 扛拒付"]
+        S1 -->|"抽佣 Application Fee"| P1["平台账户"]
     end
 
     subgraph M2 ["2. Destination Charges (目的地分账)"]
         direction LR
-        B2["买家"] -- "付 100" --> P2["平台账户<br/>扣 Stripe 费 / 扛拒付"]
-        P2 -- "自动即时转出 90" --> S2["单个子商户账户"]
+        B2["买家"] -->|"付 100"| P2["平台账户<br/>扣 Stripe 费 / 扛拒付"]
+        P2 -->|"自动即时转出 90"| S2["单个子商户账户"]
     end
 
     subgraph M3 ["3. Separate Charges & Transfers (收付分离)"]
         direction LR
-        B3["买家"] -- "付 100" --> P3["平台账户<br/>扣 Stripe 费 / 扛拒付"]
-        P3 -- "按规则拆转给卖家 A" --> S3A["子商户 A (如餐厅)"]
-        P3 -- "按规则拆转给卖家 B" --> S3B["子商户 B (如骑手)"]
+        B3["买家"] -->|"付 100"| P3["平台账户<br/>扣 Stripe 费 / 扛拒付"]
+        P3 -->|"按规则拆转给卖家 A"| S3A["子商户 A (如餐厅)"]
+        P3 -->|"按规则拆转给卖家 B"| S3B["子商户 B (如骑手)"]
     end
 ```
 

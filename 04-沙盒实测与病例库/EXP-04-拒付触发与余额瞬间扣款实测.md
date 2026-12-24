@@ -23,4 +23,4 @@
 ## 2. 实测发现的非对称现金流冲击
 对比 EXP-03 和 EXP-04 的 `status` 字段：**正向收款的钱要等 T+7（`pending`）才能用，但拒付扣款流水一生成就是 `available`（立刻从可用余额里划走 `-115.00 USD`）**。这就是高拒付业务现金流瞬间被抽干的直接账本原因。
 
-![实测拒付0秒扣款对比](assets/exp03_04_cashflow_asymmetry.png)
+![实测拒付0秒扣款对比](../assets/exp03_04_cashflow_asymmetry.png)

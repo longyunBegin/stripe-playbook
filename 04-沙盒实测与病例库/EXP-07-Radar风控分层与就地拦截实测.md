@@ -16,4 +16,4 @@
 1. **`elevated`（69 分）默认直接放行**：默认配置下，哪怕模型已经打到 69 分（`elevated`），交易依然会送到卡组织并扣款成功（`ch_3Uq76BBaNl2Bn8ju0egVEF98`）。想对中高风险订单加保护，必须手动在 Radar 配置规则（如 `risk_score >= 65` 时触发 `request_3ds` 或进人工复核）。
 2. **`highest`（90 分）在发往卡组织前就地拦截**：被拦截单 `ch_3Uq76CBaNl2Bn8ju0d9uUds7` 的 `network_status` 明确为 **`not_sent_to_network`**，说明 Radar 在把报文发给 Visa/发卡行之前就直接挡掉了，既省掉失败授权费，也不污染发卡行拒绝率与 VAMP 枚举指标。
 
-![Radar风控分层实测图](assets/exp06_07_08_batch2_visual.png)
+![Radar风控分层实测图](../assets/exp06_07_08_batch2_visual.png)
