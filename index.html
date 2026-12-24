@@ -6,22 +6,13 @@
   <title>吃透 Stripe · Stripe Playbook</title>
   <meta name="description" content="从第一性原理与真实沙盒实测出发的 Stripe 业务与技术全景手册" />
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css" />
-  <style>
-    :root {
-      --theme-color: #635bff;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-    }
-    .markdown-section img {
-      border-radius: 6px;
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
-      margin: 12px 0;
-    }
-  </style>
+  <link rel="stylesheet" href="assets/site.css" />
 </head>
 <body class="loading">
+  <div id="reading-progress" aria-hidden="true"></div>
   <div id="app">正在加载 Stripe Playbook…</div>
+  <div id="img-lightbox" role="dialog" aria-label="图片放大预览"><img alt="" /></div>
+
   <script>
     window.$docsify = {
       name: 'Stripe Playbook',
@@ -33,20 +24,128 @@
       search: {
         maxAge: 86400000,
         paths: 'auto',
-        placeholder: '搜索章节、术语或实测卡（如 VAMP / 拒付 / Webhook）',
+        placeholder: '搜索章节、术语或实测卡（VAMP / 拒付 / Webhook）',
         noData: '未找到匹配内容',
         depth: 3
       },
       mermaidConfig: {
         querySelector: '.mermaid'
-      }
+      },
+      plugins: [
+        function playbookEnhancements(hook) {
+          // 1. Auto Prev/Next chapter navigation built from _sidebar.md
+          hook.doneEach(function () {
+            var existing = document.querySelector('.playbook-pager');
+            if (existing) existing.remove();
+
+            var links = Array.prototype.slice.call(
+              document.querySelectorAll('.sidebar-nav a')
+            ).filter(function (a) {
+              var href = a.getAttribute('href') || '';
+              return href.indexOf('#/') === 0 && !a.closest('.app-sub-sidebar');
+            });
+
+            var currentHash = decodeURIComponent(window.location.hash.split('?')[0] || '#/');
+            if (currentHash === '#' || currentHash === '') currentHash = '#/';
+
+            var idx = links.findIndex(function (a) {
+              var h = decodeURIComponent((a.getAttribute('href') || '').split('?')[0]);
+              return h === currentHash || (currentHash === '#/' && (h === '#/' || h === '#/README'));
+            });
+
+            if (idx === -1) return;
+
+            var prev = idx > 0 ? links[idx - 1] : null;
+            var next = idx < links.length - 1 ? links[idx + 1] : null;
+            if (!prev && !next) return;
+
+            var nav = document.createElement('nav');
+            nav.className = 'playbook-pager';
+            nav.setAttribute('aria-label', '章节导航');
+
+            if (prev) {
+              var prevA = document.createElement('a');
+              prevA.className = 'pager-prev';
+              prevA.href = prev.getAttribute('href');
+              prevA.innerHTML =
+                '<span class="pager-label">← 上一篇</span>' +
+                '<span class="pager-title"></span>';
+              prevA.querySelector('.pager-title').textContent = prev.textContent.trim();
+              nav.appendChild(prevA);
+            } else {
+              nav.appendChild(document.createElement('div'));
+            }
+
+            if (next) {
+              var nextA = document.createElement('a');
+              nextA.className = 'pager-next';
+              nextA.href = next.getAttribute('href');
+              nextA.innerHTML =
+                '<span class="pager-label">下一篇 →</span>' +
+                '<span class="pager-title"></span>';
+              nextA.querySelector('.pager-title').textContent = next.textContent.trim();
+              nav.appendChild(nextA);
+            }
+
+            var section = document.querySelector('.markdown-section');
+            if (section) section.appendChild(nav);
+          });
+
+          // 2. Click-to-zoom lightbox for all screenshots & diagrams
+          hook.doneEach(function () {
+            var box = document.getElementById('img-lightbox');
+            var boxImg = box.querySelector('img');
+            document.querySelectorAll('.markdown-section img').forEach(function (img) {
+              if (img.dataset.zoomBound) return;
+              img.dataset.zoomBound = '1';
+              img.addEventListener('click', function () {
+                boxImg.src = img.src;
+                boxImg.alt = img.alt || '';
+                box.classList.add('open');
+              });
+            });
+          });
+        }
+      ]
     };
+
+    // Close lightbox on click or Escape
+    (function () {
+      var box = document.getElementById('img-lightbox');
+      box.addEventListener('click', function () { box.classList.remove('open'); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') box.classList.remove('open');
+      });
+
+      // Reading progress bar
+      var bar = document.getElementById('reading-progress');
+      window.addEventListener('scroll', function () {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        var pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+        bar.style.width = pct + '%';
+      }, { passive: true });
+    })();
   </script>
+
   <script src="//cdn.jsdelivr.net/npm/docsify@5"></script>
   <script src="//cdn.jsdelivr.net/npm/docsify@5/dist/plugins/search.min.js"></script>
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
-    mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "base",
+      themeVariables: {
+        primaryColor: "#f7f8ff",
+        primaryTextColor: "#0a2540",
+        primaryBorderColor: "#635bff",
+        lineColor: "#64748b",
+        secondaryColor: "#f8fafc",
+        tertiaryColor: "#ffffff",
+        fontFamily: "-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif",
+        fontSize: "13.5px"
+      }
+    });
     window.mermaid = mermaid;
   </script>
   <script src="//unpkg.com/docsify-mermaid@2.0.1/dist/docsify-mermaid.js"></script>
