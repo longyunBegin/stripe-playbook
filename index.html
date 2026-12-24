@@ -3,20 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>吃透 Stripe · Stripe Playbook</title>
+  <title>Stripe Playbook · 第一性原理全景手册</title>
   <meta name="description" content="从第一性原理与真实沙盒实测出发的 Stripe 业务与技术全景手册" />
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css" />
   <link rel="stylesheet" href="assets/site.css" />
 </head>
 <body class="loading">
   <div id="reading-progress" aria-hidden="true"></div>
-  <div id="app">正在加载 Stripe Playbook…</div>
+
+  <header class="apple-topbar">
+    <a class="apple-topbar-brand" href="#/">
+      <span>Stripe Playbook</span>
+      <span class="brand-tag">First Principles</span>
+    </a>
+    <nav class="apple-topbar-nav" aria-label="快捷入口">
+      <a href="#/">全景导航</a>
+      <a href="#/01-主干专栏/00-序章-新手全景实操指南">新手序章</a>
+      <a href="#/01-主干专栏/10-商户实战指南-从零跑通Stripe核心业务">商户实战</a>
+      <a href="#/02-动态规则与参数基准表">2026 基准表</a>
+      <a class="nav-cta" href="https://github.com/longyunBegin/stripe-playbook" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <div id="app">正在加载…</div>
   <div id="img-lightbox" role="dialog" aria-label="图片放大预览"><img alt="" /></div>
 
   <script>
     window.$docsify = {
       name: 'Stripe Playbook',
-      repo: 'https://github.com/longyunBegin/stripe-playbook',
       loadSidebar: true,
       subMaxLevel: 2,
       auto2top: true,
@@ -24,7 +38,7 @@
       search: {
         maxAge: 86400000,
         paths: 'auto',
-        placeholder: '搜索章节、术语或实测卡（VAMP / 拒付 / Webhook）',
+        placeholder: '搜索章节、术语或实测卡',
         noData: '未找到匹配内容',
         depth: 3
       },
@@ -33,7 +47,6 @@
       },
       plugins: [
         function playbookEnhancements(hook) {
-          // 1. Auto Prev/Next chapter navigation built from _sidebar.md
           hook.doneEach(function () {
             var existing = document.querySelector('.playbook-pager');
             if (existing) existing.remove();
@@ -68,7 +81,7 @@
               prevA.className = 'pager-prev';
               prevA.href = prev.getAttribute('href');
               prevA.innerHTML =
-                '<span class="pager-label">← 上一篇</span>' +
+                '<span class="pager-label">上一篇</span>' +
                 '<span class="pager-title"></span>';
               prevA.querySelector('.pager-title').textContent = prev.textContent.trim();
               nav.appendChild(prevA);
@@ -81,7 +94,7 @@
               nextA.className = 'pager-next';
               nextA.href = next.getAttribute('href');
               nextA.innerHTML =
-                '<span class="pager-label">下一篇 →</span>' +
+                '<span class="pager-label">下一篇</span>' +
                 '<span class="pager-title"></span>';
               nextA.querySelector('.pager-title').textContent = next.textContent.trim();
               nav.appendChild(nextA);
@@ -91,7 +104,6 @@
             if (section) section.appendChild(nav);
           });
 
-          // 2. Click-to-zoom lightbox for all screenshots & diagrams
           hook.doneEach(function () {
             var box = document.getElementById('img-lightbox');
             var boxImg = box.querySelector('img');
@@ -109,7 +121,6 @@
       ]
     };
 
-    // Close lightbox on click or Escape
     (function () {
       var box = document.getElementById('img-lightbox');
       box.addEventListener('click', function () { box.classList.remove('open'); });
@@ -117,7 +128,6 @@
         if (e.key === 'Escape') box.classList.remove('open');
       });
 
-      // Reading progress bar
       var bar = document.getElementById('reading-progress');
       window.addEventListener('scroll', function () {
         var doc = document.documentElement;
@@ -136,13 +146,13 @@
       startOnLoad: true,
       theme: "base",
       themeVariables: {
-        primaryColor: "#f7f8ff",
-        primaryTextColor: "#0a2540",
-        primaryBorderColor: "#635bff",
-        lineColor: "#64748b",
-        secondaryColor: "#f8fafc",
-        tertiaryColor: "#ffffff",
-        fontFamily: "-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif",
+        primaryColor: "#ffffff",
+        primaryTextColor: "#1d1d1f",
+        primaryBorderColor: "#d2d2d7",
+        lineColor: "#86868b",
+        secondaryColor: "#f5f5f7",
+        tertiaryColor: "#fbfbfd",
+        fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, PingFang SC, sans-serif",
         fontSize: "13.5px"
       }
     });
