@@ -18,9 +18,9 @@
     </a>
     <nav class="apple-topbar-nav" aria-label="快捷入口">
       <a href="#/">全景导航</a>
-      <a href="#/01-主干专栏/00-序章-新手全景实操指南">新手序章</a>
-      <a href="#/01-主干专栏/10-商户实战指南-从零跑通Stripe核心业务">商户实战</a>
-      <a href="#/02-动态规则与参数基准表">2026 基准表</a>
+      <a href="#/01-主干专栏/00-序章-新手全景实操指南.md">新手序章</a>
+      <a href="#/01-主干专栏/10-商户实战指南-从零跑通Stripe核心业务.md">商户实战</a>
+      <a href="#/02-动态规则与参数基准表.md">2026 基准表</a>
       <a class="nav-cta" href="https://github.com/longyunBegin/stripe-playbook" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </header>
@@ -32,6 +32,9 @@
     window.$docsify = {
       name: 'Stripe Playbook',
       loadSidebar: true,
+      alias: {
+        '/.*/_sidebar.md': '/_sidebar.md'
+      },
       subMaxLevel: 2,
       auto2top: true,
       relativePath: true,
