@@ -106,39 +106,56 @@ body {
   border-bottom: 1px solid var(--apple-hairline);
 }
 
-.apple-topbar-brand {
+.apple-topbar-left {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  text-decoration: none;
-  color: var(--apple-ink);
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.018em;
 }
 
-.apple-topbar-brand .brand-tag {
+.apple-topbar a,
+.apple-topbar a:visited,
+.apple-topbar a:hover,
+.apple-topbar a:focus {
+  text-decoration: none !important;
+  border-bottom: none !important;
+}
+
+.apple-topbar-brand,
+.apple-topbar-brand:visited {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none !important;
+  color: var(--apple-ink) !important;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.apple-topbar-left .brand-tag {
   font-size: 11.5px;
   font-weight: 500;
   color: var(--apple-ink-muted);
   background: var(--apple-surface);
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  letter-spacing: 0;
+  letter-spacing: 0.01em;
+  text-decoration: none !important;
+  user-select: none;
 }
 
 .apple-topbar-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
-.apple-topbar-nav a {
+.apple-topbar-nav a,
+.apple-topbar-nav a:visited {
   font-size: 13px;
   font-weight: 450;
-  color: var(--apple-ink-secondary);
-  text-decoration: none;
+  color: var(--apple-ink-secondary) !important;
+  text-decoration: none !important;
   padding: 6px 12px;
   border-radius: 999px;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -146,16 +163,19 @@ body {
 
 .apple-topbar-nav a:hover {
   background: var(--apple-surface);
-  color: var(--apple-ink);
+  color: var(--apple-ink) !important;
+  text-decoration: none !important;
 }
 
-.apple-topbar-nav a.nav-cta {
-  color: var(--apple-blue);
+.apple-topbar-nav a.nav-cta,
+.apple-topbar-nav a.nav-cta:visited {
+  color: var(--apple-blue) !important;
   font-weight: 500;
 }
 
 .apple-topbar-nav a.nav-cta:hover {
   background: var(--apple-blue-soft);
+  color: var(--apple-blue-hover) !important;
 }
 
 /* Hide Docsify's default GitHub corner if present */
@@ -420,16 +440,16 @@ aside.sidebar,
 
 /* Links — Apple Blue, Subtle Hover Underline */
 .markdown-section a {
-  color: var(--apple-blue);
-  text-decoration: none;
+  color: var(--apple-blue) !important;
+  text-decoration: none !important;
   font-weight: 450;
-  border-bottom: none;
+  border-bottom: none !important;
   transition: color 0.14s ease;
 }
 
 .markdown-section a:hover {
-  color: var(--apple-blue-hover);
-  text-decoration: underline;
+  color: var(--apple-blue-hover) !important;
+  text-decoration: underline !important;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
