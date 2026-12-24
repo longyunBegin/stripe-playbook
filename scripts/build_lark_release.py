@@ -940,12 +940,10 @@ def main():
             }
         )
 
-    html_out = build_offline_html(pages_data)
-    docx_out = build_lark_docx(pages_data)
-    ch_dir = build_lark_chapters_docx(pages_data)
+    # 1. 先执行纯标准库产出（零第三方依赖，本机任意 python3 均可直接跑通）
     clean_dir = build_lark_clean_dir(pages_data)
+    html_out = build_offline_html(pages_data)
 
-    # 同步脱敏后的可视化实测简报 HTML 至 dist/ 与 dist/lark_clean/
     brief_src = ROOT / "04-沙盒实测与病例库/可视化实测简报.html"
     if brief_src.exists():
         brief_clean = sanitize_text(brief_src.read_text(encoding="utf-8"))
@@ -953,12 +951,24 @@ def main():
         (DIST / "可视化实测简报.html").write_text(brief_clean, encoding="utf-8")
         (clean_dir / "可视化实测简报.html").write_text(brief_clean, encoding="utf-8")
 
+    # 2. 按需生成 .docx（若本机未装 python-docx 则自动跳过，不影响 Dola Work 增量同步）
+    docx_out = None
+    ch_dir = None
+    try:
+        docx_out = build_lark_docx(pages_data)
+        ch_dir = build_lark_chapters_docx(pages_data)
+    except ModuleNotFoundError:
+        pass
+
     print("OK! 飞书与 Dola Work 脱敏打包完成（隐私零泄露校验通过）：")
-    print(f"  1. {ch_dir}/  ({len(pages_data)} 篇按章精排 .docx，供飞书『批量导入』)")
-    print(f"  2. {docx_out}  ({docx_out.stat().st_size / 1024 / 1024:.2f} MB)")
-    print(f"  3. {html_out}  ({html_out.stat().st_size / 1024 / 1024:.2f} MB)")
-    print(f"  4. {DIST / '可视化实测简报.html'}  (纯内联 SVG 汇报简报，零外链)")
-    print(f"  5. {clean_dir}/  (含 UPDATE_LOG.md、DOLA_PROMPT.txt 与 可视化实测简报.html)")
+    print(f"  1. {clean_dir}/  (Dola Work 增量同步舱：含 UPDATE_LOG.md / LATEST_DIFF.md / 映射模板)")
+    print(f"  2. {html_out}  ({html_out.stat().st_size / 1024 / 1024:.2f} MB)")
+    print(f"  3. {DIST / '可视化实测简报.html'}  (纯内联 SVG 汇报简报，零外链)")
+    if docx_out and ch_dir:
+        print(f"  4. {ch_dir}/  ({len(pages_data)} 篇按章精排 .docx，供飞书『批量导入』)")
+        print(f"  5. {docx_out}  ({docx_out.stat().st_size / 1024 / 1024:.2f} MB)")
+    else:
+        print("  [提示] 本机系统 Python 未安装 python-docx，已跳过 .docx 重新生成（不影响 Dola Work 增量同步；如需生成 .docx 可执行: pip3 install python-docx）")
 
 
 if __name__ == "__main__":
