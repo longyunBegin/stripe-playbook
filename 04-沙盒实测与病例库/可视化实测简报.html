@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stripe 沙盒 8 项核心机制实测完整简报（API 2026-12-16.endive）</title>
+  <style>
+    /*
+     * Tier 3 Utilitarian · Offline Self-Contained Payments Engineering Verification Brief (8/8)
+     * Hero: Compact answer-first split (headline + deck left, 8/8 emphasis numeral right)
+     * Section order: Hero -> Cash-flow asymmetry SVG (EXP-03/04) -> Effective fee explosion SVG & Radar split (EXP-06/07/08) -> State machine flow SVG (EXP-01/02/05) -> Ledger table -> 8-experiment audit table -> Full-bleed action band
+     * Fonts: Offline system sans + system monospace stack (zero external requests)
+     * Palette: Crisp white #FFFFFF · Deep slate ink #0F172A · Indigo accent #4F46E5 / #312E81 · Amber #D97706 / #92400E · Crimson loss #DC2626 / #991B1B
+     * Image radius: 0px · Emphasis moment: 8/8 verified numeral · Signature element: Diverging cash-flow & liquidity asymmetry SVG
+     * Chart types: Diverging bar chart + Effective fee rate bar chart + Geometric state-transition diagram
+     */
+
+    :root {
+      --paper: #FFFFFF;
+      --band: #F4F6F8;
+      --ink: #0F172A;
+      --ink2: #334155;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --hair-soft: #E2E8F0;
+      --accent: #4F46E5;
+      --accent-text: #312E81;
+      --accent-2: #DC2626;
+      --accent-2-text: #991B1B;
+      --warn: #D97706;
+      --warn-text: #92400E;
+      --ok-text: #065F46;
+      --pad-x: clamp(24px, 10.4vw, 112px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 68px var(--pad-x) 92px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+
+    .measure { max-width: 68ch; }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(32px, 3.8vw, 46px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-wrap: pretty;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: clamp(23px, 2.4vw, 29px);
+      font-weight: 700;
+      line-height: 1.26;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-wrap: pretty;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--ink2);
+      font-size: 16px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .deck {
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: var(--ink2);
+      max-width: 64ch;
+    }
+
+    .hero {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+      align-items: end;
+      padding-bottom: 36px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .hero-copy { grid-column: 1 / 9; }
+
+    .hero-stat {
+      grid-column: 9 / -1;
+      border-left: 1px solid var(--hair);
+      padding-left: 24px;
+    }
+
+    .hero-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(48px, 5vw, 68px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--accent-text);
+      margin-bottom: 10px;
+    }
+
+    .hero-stat-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--mute);
+      margin: 0;
+    }
+
+    .sec-s {
+      grid-column: 1 / -1;
+      margin-top: 64px;
+    }
+
+    .sec-rule {
+      border-top: 1px solid var(--hair);
+      padding-top: 28px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .tag-ok {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ok-text);
+    }
+
+    .tag-loss {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-2-text);
+    }
+
+    .tag-info {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    .tag-warn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--warn-text);
+    }
+
+    figure {
+      margin: 24px 0 28px;
+      padding: 0;
+    }
+
+    .fig-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin: 0 0 14px;
+      text-wrap: pretty;
+    }
+
+    figcaption {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--mute);
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .bar-group {
+      transition: opacity 0.15s ease;
+    }
+
+    svg:hover .bar-group {
+      opacity: 0.55;
+    }
+
+    svg .bar-group:hover {
+      opacity: 1;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    thead th {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 2px solid var(--ink);
+      padding: 10px 12px 10px 0;
+      vertical-align: bottom;
+    }
+
+    tbody td {
+      padding: 11px 12px 11px 0;
+      border-bottom: 1px solid var(--hair-soft);
+      color: var(--ink2);
+      vertical-align: top;
+    }
+
+    tbody tr.row-total td {
+      border-top: 1.5px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+      margin-top: 20px;
+    }
+
+    .split-a { grid-column: 1 / 7; }
+    .split-b { grid-column: 7 / -1; }
+
+    .full-band {
+      grid-column: 1 / -1;
+      margin-top: 64px;
+      margin-inline: calc(-1 * var(--pad-x));
+      padding: 44px var(--pad-x);
+      background: var(--band);
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .two-by-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 36px;
+      row-gap: 28px;
+      margin-top: 24px;
+    }
+
+    .two-by-two > div {
+      border-top: 1px solid var(--hair);
+      padding-top: 16px;
+    }
+
+    .quote-block {
+      margin: 26px 0 0;
+      padding: 0 0 0 24px;
+      border-left: 3px solid var(--accent);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--ink);
+      max-width: 60ch;
+    }
+
+    @media screen and (max-width: 820px) {
+      .hero-copy, .hero-stat, .split-a, .split-b {
+        grid-column: 1 / -1;
+      }
+      .hero-stat {
+        border-left: none;
+        border-top: 1px solid var(--hair);
+        padding-left: 0;
+        padding-top: 20px;
+        margin-top: 24px;
+      }
+      .two-by-two {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+      :root { --pad-x: 4mm; }
+      html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+      *:not(.img-wrap) { overflow: visible !important; }
+      * { white-space: normal !important; }
+      section, .sec, .sec-s { margin-top: 32px !important; }
+      table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+      thead { display: table-header-group; }
+      tfoot { display: table-row-group; }
+      th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+      img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+      pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+      tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child), .two-by-two > div, .split-grid > div { break-inside: avoid; }
+      h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+      p { orphans: 3; widows: 3; }
+      main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>Stripe 沙盒 8 项核心实测：从交易交互到跨境费率的真实数据</h1>
+        <p class="deck">2026 年 12 月 24 日在 Stripe Test Mode（API 版本 <span class="mono">2026-12-16.endive</span>）分两批端到端实跑 8 组自动化实验，覆盖失败重试、部分请款、全额与部分退款、拒付抽资、幂等校验、Radar 风控分层及 EUR/GBP 跨境换汇，全部单号与账本净额均为真实返回，零公司涉密数据。</p>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-num">8/8</div>
+        <p class="hero-stat-desc">两批核心实验全部实测通过，主干专栏已有 8 章升级至 v1.0（沙盒已验），配套导出 3 份原始对账 CSV。</p>
+      </div>
+    </header>
+
+    <section class="sec-s">
+      <h2>资金非对称冲击：收款锁 7 天，拒付 0 秒扣可用余额</h2>
+      <p class="measure">实跑 100.00 USD 的正常收款、全额退款与触发拒付后，账本直接暴露出比文档表述更严苛的流动性约束：新账户收款被锁定 7 天（<span class="mono">pending</span>），而拒付扣款流水一生成即是 <span class="mono">available</span>，瞬间从可用余额抽走 115.00 USD。</p>
+
+      <figure>
+        <div class="fig-title">同一笔 100 美元交易：收款要等 7 天才可用，拒付当场从可用余额抽走 115 美元</div>
+        <svg viewBox="0 0 700 388" width="100%" role="img" aria-label="100美元交易在正常收款、全额退款、触发拒付三种实测结果下的账本净额对比">
+          <line x1="164" y1="40" x2="164" y2="328" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="272" y1="40" x2="272" y2="328" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="380" y1="34" x2="380" y2="334" stroke="#0F172A" stroke-width="1.5"/>
+          <line x1="488" y1="40" x2="488" y2="328" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="596" y1="40" x2="596" y2="328" stroke="#E2E8F0" stroke-width="1"/>
+
+          <text x="164" y="352" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">-$120</text>
+          <text x="272" y="352" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">-$60</text>
+          <text x="380" y="352" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#0F172A">$0</text>
+          <text x="488" y="352" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">+$60</text>
+          <text x="596" y="352" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">+$120</text>
+          <text x="380" y="376" text-anchor="middle" font-size="13" fill="#475569">Stripe 账本净变动金额（USD，EXP-03 / EXP-04 实测原始值）</text>
+
+          <g class="bar-group">
+            <title>EXP-03 正常收款 txn_3Uq6xFBaNl2Bn8ju0cDIJvuz：毛额 +$100.00，费 -$3.20，净额 +$96.80（pending，T+7）</title>
+            <text x="148" y="82" text-anchor="end" font-size="14.5" font-weight="600" fill="#0F172A">正常收款</text>
+            <text x="148" y="101" text-anchor="end" font-family="ui-monospace, monospace" font-size="12.5" fill="#475569">EXP-03 · pending</text>
+            <rect x="380" y="62" width="174.2" height="36" fill="#4F46E5"/>
+            <text x="564" y="85" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="#312E81">+$96.80 (T+7)</text>
+          </g>
+
+          <g class="bar-group">
+            <title>EXP-03 全额退款流水 txn_3Uq6xFBaNl2Bn8ju0wgNIBJw：退款 -$100.00，退还手续费 $0.00</title>
+            <text x="148" y="154" text-anchor="end" font-size="14.5" font-weight="600" fill="#0F172A">全额退款流水</text>
+            <text x="148" y="173" text-anchor="end" font-family="ui-monospace, monospace" font-size="12.5" fill="#475569">EXP-03 · fee=$0</text>
+            <rect x="200" y="134" width="180" height="36" fill="#94A3B8"/>
+            <text x="390" y="157" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="#334155">-$100.00</text>
+          </g>
+
+          <g class="bar-group">
+            <title>收款 +$96.80 与全额退款 -$100.00 轧差：商户实际净亏 -$3.20</title>
+            <text x="148" y="224" text-anchor="end" font-size="14.5" font-weight="600" fill="#0F172A">退款累计净损</text>
+            <text x="148" y="243" text-anchor="end" font-size="12.5" fill="#475569">收款 + 退款轧差</text>
+            <rect x="374.2" y="204" width="5.8" height="36" fill="#DC2626"/>
+            <text x="390" y="227" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="#991B1B">-$3.20 (手续费不退)</text>
+          </g>
+
+          <g class="bar-group">
+            <title>EXP-04 拒付扣款 txn_1Uq6xYBaNl2Bn8juKZjPS8Rg：-$100 本金 + -$15 拒付费 = -$115.00（available 即刻扣款）</title>
+            <text x="148" y="294" text-anchor="end" font-size="14.5" font-weight="600" fill="#991B1B">拒付即时扣款</text>
+            <text x="148" y="313" text-anchor="end" font-family="ui-monospace, monospace" font-size="12.5" fill="#991B1B">EXP-04 · available</text>
+            <rect x="173" y="274" width="207" height="36" fill="#DC2626"/>
+            <text x="390" y="297" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="#991B1B">-$115.00 (0秒扣可用余额)</text>
+          </g>
+        </svg>
+        <figcaption>数据来源：2026-12-24 08:00 UTC Stripe Test Mode 实测流水（exp03_balance_transactions.csv），单位：美元。</figcaption>
+      </figure>
+    </section>
+
+    <section class="sec-s sec-rule">
+      <h2>跨境换汇与部分退款：真实有效费率从 3.20% 飙到 6.40%</h2>
+      <p class="measure">第二批实测（<span class="mono">EXP-06</span> 与 <span class="mono">EXP-08</span>）拆穿了只看标价 2.9% + 30¢ 的财务错觉：当美金结算户收取法国 EUR 卡或英国 GBP 卡时，1.5% 跨境卡费与 1.0% 换汇费直接把真实综合费率推高到 5.64%–5.68%；而当一笔 100 美元订单分两次部分退款 50 美元后，由于原始手续费分文不退，留存实收承担的有效费率直接翻倍到 6.40%。</p>
+
+      <figure>
+        <div class="fig-title">跨境加换汇费率高达 5.68%，部分退款 50% 后留存实收的有效费率直接翻倍至 6.40%</div>
+        <svg viewBox="0 0 700 350" width="100%" role="img" aria-label="美国本地卡、英国GBP卡、法国EUR卡及部分退款50%后的真实有效费率对比柱状图">
+          <!-- Scale: 0% at x=165, 8% at x=545 => 47.5px per 1% -->
+          <line x1="165" y1="30" x2="165" y2="294" stroke="#0F172A" stroke-width="1.5"/>
+          <line x1="260" y1="30" x2="260" y2="294" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="355" y1="30" x2="355" y2="294" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="450" y1="30" x2="450" y2="294" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="545" y1="30" x2="545" y2="294" stroke="#E2E8F0" stroke-width="1"/>
+
+          <text x="165" y="316" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">0%</text>
+          <text x="260" y="316" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">2%</text>
+          <text x="355" y="316" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">4%</text>
+          <text x="450" y="316" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">6%</text>
+          <text x="545" y="316" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#475569">8%</text>
+          <text x="355" y="340" text-anchor="middle" font-size="13" fill="#475569">真实有效费率（总手续费 ÷ 最终留存结算毛额，实测值）</text>
+
+          <g class="bar-group">
+            <title>美国本地卡 $100 正常收款：手续费 $3.20，有效费率 3.20%</title>
+            <text x="152" y="68" text-anchor="end" font-size="14" font-weight="600" fill="#0F172A">美国本地卡</text>
+            <text x="152" y="86" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" fill="#475569">EXP-03 · $100</text>
+            <rect x="165" y="48" width="152" height="36" fill="#4F46E5"/>
+            <text x="327" y="71" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="#312E81">3.20% ($3.20)</text>
+          </g>
+
+          <g class="bar-group">
+            <title>英国卡 £100 结算为 $127.70（汇率 1.27704）：处理费 $5.92 + 换汇费 $1.28 = $7.20（5.64%）</title>
+            <text x="152" y="132" text-anchor="end" font-size="14" font-weight="600" fill="#0F172A">英国卡 GBP</text>
+            <text x="152" y="150" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" fill="#475569">EXP-08 · £100</text>
+            <rect x="165" y="112" width="267.9" height="36" fill="#D97706"/>
+            <text x="443" y="135" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="#92400E">5.64% ($5.92+$1.28)</text>
+          </g>
+
+          <g class="bar-group">
+            <title>法国卡 €100 结算为 $106.87（汇率 1.06869）：处理费 $5.00 + 换汇费 $1.07 = $6.07（5.68%）</title>
+            <text x="152" y="196" text-anchor="end" font-size="14" font-weight="600" fill="#0F172A">法国卡 EUR</text>
+            <text x="152" y="214" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" fill="#475569">EXP-08 · €100</text>
+            <rect x="165" y="176" width="269.8" height="36" fill="#D97706"/>
+            <text x="445" y="199" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="#92400E">5.68% ($5.00+$1.07)</text>
+          </g>
+
+          <g class="bar-group">
+            <title>EXP-06 $100 退 $30 再退 $20，两次退款 fee=0，留存 $50 承担全部 $3.20 手续费（6.40%）</title>
+            <text x="152" y="260" text-anchor="end" font-size="14" font-weight="600" fill="#991B1B">部分退款 50%</text>
+            <text x="152" y="278" text-anchor="end" font-family="ui-monospace, monospace" font-size="12" fill="#991B1B">EXP-06 · 实留$50</text>
+            <rect x="165" y="240" width="304" height="36" fill="#DC2626"/>
+            <text x="479" y="263" font-family="ui-monospace, monospace" font-size="14" font-weight="600" fill="#991B1B">6.40% (原费全扛)</text>
+          </g>
+        </svg>
+        <figcaption>数据来源：2026-12-24 08:10 UTC Stripe Test Mode 实测流水（exp06_partial_refund_txns.csv、exp08_fx_multicurrency_txns.csv）。</figcaption>
+      </figure>
+
+      <div class="split-grid">
+        <div class="split-a">
+          <h3>Radar 实测（EXP-07）：69 分默认放行</h3>
+          <p>测试卡 <span class="mono">pm_card_riskLevelElevated</span>（<span class="mono">ch_3Uq76BBaNl2Bn8ju0egVEF98</span>）实测 <span class="mono">risk_score = 69</span>（<span class="mono">elevated</span>），默认配置下依然直接放行（<span class="mono">approved_by_network</span>）。中高风险必须主动配 Radar 规则触发 3DS。</p>
+        </div>
+        <div class="split-b">
+          <h3>Radar 实测（EXP-07）：90 分发往卡组织前就地拦截</h3>
+          <p>测试卡 <span class="mono">pm_card_riskLevelHighest</span>（<span class="mono">ch_3Uq76CBaNl2Bn8ju0d9uUds7</span>）实测 <span class="mono">risk_score = 90</span>，命中 <span class="mono">block_if_high_fraud_dispute_score</span> 返 HTTP 402，且 <span class="mono">network_status</span> 为 <span class="mono">not_sent_to_network</span>，不花授权通道费也不污染拒绝率。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-s sec-rule">
+      <h2>状态机与幂等实测：多 Charge、余款释放与异步入账盲区</h2>
+      <p class="measure">通过 <span class="mono">EXP-01</span>、<span class="mono">EXP-02</span> 与 <span class="mono">EXP-05</span> 验证了研发写状态机最容易踩坑的三条分支，并在实测中抓出扣款成功瞬间 <span class="mono">balance_transaction</span> 异步延迟为 <span class="mono">null</span> 的一手细节。</p>
+
+      <figure>
+        <div class="fig-title">实测证实：失败重试同 PI 下生两笔 Charge，部分请款后二次请款与改参幂等均报 HTTP 400</div>
+        <svg viewBox="0 0 700 385" width="100%" role="img" aria-label="EXP-01 失败重试、EXP-02 部分请款与 EXP-05 幂等校验的实测状态流转图">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+            <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+            </marker>
+            <marker id="arrow-ind" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/>
+            </marker>
+          </defs>
+
+          <text x="0" y="24" font-size="14.5" font-weight="700" fill="#0F172A">实测链路 A（EXP-01）：pi_3Uq6xFBaNl2Bn8ju0esrDrxa 失败重试</text>
+
+          <rect x="0" y="42" width="142" height="58" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+          <text x="71" y="66" text-anchor="middle" font-size="13.5" font-weight="600" fill="#0F172A">1. 刷余额不足卡</text>
+          <text x="71" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" fill="#991B1B">HTTP 402 · 9995</text>
+
+          <line x1="142" y1="71" x2="188" y2="71" stroke="#DC2626" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+
+          <rect x="192" y="42" width="166" height="58" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+          <text x="275" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#991B1B">requires_payment_method</text>
+          <text x="275" y="86" text-anchor="middle" font-size="12.5" fill="#475569">生成失败 ch_...X8YR</text>
+
+          <line x1="358" y1="71" x2="404" y2="71" stroke="#4F46E5" stroke-width="1.5" marker-end="url(#arrow-ind)"/>
+
+          <rect x="408" y="42" width="136" height="58" rx="4" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+          <text x="476" y="66" text-anchor="middle" font-size="13.5" font-weight="600" fill="#312E81">2. 换卡 4242 重试</text>
+          <text x="476" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" fill="#065F46">HTTP 200 · succeeded</text>
+
+          <line x1="544" y1="71" x2="578" y2="71" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+          <rect x="582" y="42" width="118" height="58" rx="4" fill="#F4F6F8" stroke="#475569" stroke-width="1.2"/>
+          <text x="641" y="66" text-anchor="middle" font-size="13" font-weight="600" fill="#0F172A">共 2 笔 Charge</text>
+          <text x="641" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#475569">瞬时 txn=null</text>
+
+          <line x1="0" y1="142" x2="700" y2="142" stroke="#E2E8F0" stroke-width="1"/>
+
+          <text x="0" y="176" font-size="14.5" font-weight="700" fill="#0F172A">实测链路 B（EXP-02）：pi_3Uq6xOBaNl2Bn8ju091Uoa2V 手动预授权与部分请款</text>
+
+          <rect x="0" y="196" width="166" height="62" rx="4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+          <text x="83" y="220" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="600" fill="#0F172A">requires_capture</text>
+          <text x="83" y="241" text-anchor="middle" font-size="12.5" fill="#475569">冻 $100 · 精确 7 天</text>
+
+          <line x1="166" y1="227" x2="212" y2="227" stroke="#4F46E5" stroke-width="1.5" marker-end="url(#arrow-ind)"/>
+
+          <rect x="216" y="196" width="186" height="62" rx="4" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+          <text x="309" y="220" text-anchor="middle" font-size="13.5" font-weight="600" fill="#312E81">部分请款 $80 (HTTP 200)</text>
+          <text x="309" y="241" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" fill="#065F46">capturable 立刻归 0</text>
+
+          <line x1="402" y1="227" x2="448" y2="227" stroke="#DC2626" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+
+          <rect x="452" y="196" width="248" height="62" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+          <text x="576" y="220" text-anchor="middle" font-size="13.5" font-weight="600" fill="#991B1B">补请余款 $20 被拦截 (HTTP 400)</text>
+          <text x="576" y="241" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#991B1B">payment_intent_unexpected_state</text>
+
+          <line x1="0" y1="292" x2="700" y2="292" stroke="#E2E8F0" stroke-width="1"/>
+
+          <text x="0" y="324" font-size="14.5" font-weight="700" fill="#0F172A">实测链路 C（EXP-05）：Idempotency-Key 同参重放 vs 篡改金额</text>
+          <text x="0" y="352" font-family="ui-monospace, monospace" font-size="13" fill="#065F46">同 Key + $50 重放 -&gt; HTTP 200 原样返回 pi_3Uq6xd...gmIx（零重复建单）</text>
+          <text x="0" y="376" font-family="ui-monospace, monospace" font-size="13" fill="#991B1B">同 Key + $60 篡改 -&gt; HTTP 400 idempotency_error 直接拒绝</text>
+        </svg>
+        <figcaption>数据来源：2026-12-24 Stripe Test Mode 实测记录（EXP-01、EXP-02、EXP-05），API 版本 2026-12-16.endive。</figcaption>
+      </figure>
+
+      <blockquote class="quote-block">一手实测发现：扣款 confirm 成功瞬间立即查 `/v1/charges`，`balance_transaction` 仍为 `null`；数秒后回查才落账。财务对账脚本绝不能挂在同步扣款响应上抓流水。</blockquote>
+    </section>
+
+    <section class="sec-s sec-rule">
+      <h2>实测原始账本流水样本（已同步导出 3 份对账 CSV）</h2>
+      <p class="measure">下表汇总了第一批与第二批实测中覆盖收款、全额退款、部分退款、拒付与 EUR/GBP 换汇的核心 <span class="mono">BalanceTransaction</span> 原始值，完整验证不可变复式账本与 <span class="mono">net = amount − fee</span> 勾稽关系。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>实验</th>
+              <th>BalanceTransaction ID</th>
+              <th>类型与原币种</th>
+              <th class="num">结算毛额 (USD)</th>
+              <th class="num">手续费 (USD)</th>
+              <th class="num">净额 (USD)</th>
+              <th>状态 / 汇率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">EXP-03</td>
+              <td class="mono">txn_3Uq6xF...Ivuz</td>
+              <td class="mono">charge (USD)</td>
+              <td class="num">+$100.00</td>
+              <td class="num">$3.20</td>
+              <td class="num">+$96.80</td>
+              <td class="tag-info">pending (T+7)</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-03</td>
+              <td class="mono">txn_3Uq6xF...NIBJw</td>
+              <td class="mono">refund (全额)</td>
+              <td class="num">-$100.00</td>
+              <td class="num">$0.00</td>
+              <td class="num">-$100.00</td>
+              <td class="tag-loss">净亏 -$3.20</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-04</td>
+              <td class="mono">txn_1Uq6xY...S8Rg</td>
+              <td class="mono">adjustment (拒付)</td>
+              <td class="num">-$100.00</td>
+              <td class="num">$15.00</td>
+              <td class="num">-$115.00</td>
+              <td class="tag-loss">available (0秒)</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-06</td>
+              <td class="mono">txn_3Uq765...XHZe</td>
+              <td class="mono">charge -> 退$30/$20</td>
+              <td class="num">+$50.00</td>
+              <td class="num">$3.20</td>
+              <td class="num">+$46.80</td>
+              <td class="tag-loss">有效费率 6.40%</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-08</td>
+              <td class="mono">ch_3Uq76E...LLls</td>
+              <td class="mono">charge (€100 FR)</td>
+              <td class="num">+$106.87</td>
+              <td class="num">$6.07</td>
+              <td class="num">+$100.80</td>
+              <td class="tag-warn">FX 1.06869 (5.68%)</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-08</td>
+              <td class="mono">txn_3Uq76E...jhqm</td>
+              <td class="mono">refund (€10)</td>
+              <td class="num">-$10.69</td>
+              <td class="num">$0.00</td>
+              <td class="num">-$10.69</td>
+              <td class="tag-warn">FX 1.06869 · 换汇费不退</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-08</td>
+              <td class="mono">ch_3Uq76I...PpTe</td>
+              <td class="mono">charge (£100 GB)</td>
+              <td class="num">+$127.70</td>
+              <td class="num">$7.20</td>
+              <td class="num">+$120.50</td>
+              <td class="tag-warn">FX 1.27704 (5.64%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec-s sec-rule">
+      <h2>8 项沙盒实验全量实证台账（EXP-01 至 EXP-08）</h2>
+      <p class="measure">所有测试单号均由本地自动化脚本在 Stripe Test Mode 独立跑出，可随时在后台检索复核，且已同步沉淀为 8 张 1 页纸实测卡。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>验证机制</th>
+              <th>真实测试单号</th>
+              <th>实测关键返回与报错</th>
+              <th>研发 / 财务落地规则</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">EXP-01</td>
+              <td>失败重试多 Charge + 3DS</td>
+              <td class="mono">pi_3Uq6xF...Drxa<br>pi_3Uq6xN...SbXF</td>
+              <td>402 <span class="mono">insufficient_funds</span> → 退回起点；换卡 200 生 2 笔 Charge；3DS 停 <span class="mono">requires_action</span></td>
+              <td>订单盯 PI，对账关联全部 Charge 且异步拉取账本</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-02</td>
+              <td>手动预授权与部分请款</td>
+              <td class="mono">pi_3Uq6xO...oa2V</td>
+              <td><span class="mono">capture_before</span> 精确 7 天；请款 $80 后补请 $20 报 400 <span class="mono">payment_intent_unexpected_state</span></td>
+              <td>禁硬编码 7 天，必读 <span class="mono">capture_before</span>；余款默认一次释放</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-03</td>
+              <td>全额退款与账本对账</td>
+              <td class="mono">re_3Uq6xF...UCO3</td>
+              <td>收款 +$96.80（T+7）+ 退款 -$100.00（<span class="mono">fee=0</span>）= 净亏 -$3.20</td>
+              <td>财务拆分在途科目，毛利核算计入退款不退费损耗</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-04</td>
+              <td>拒付触发与即时扣款</td>
+              <td class="mono">du_1Uq6xX...A030</td>
+              <td><span class="mono">fraudulent</span>（8 天举证期），0 秒从 <span class="mono">available</span> 扣除 -$115.00</td>
+              <td>事前风控远重于事后申诉；留足可用余额防击穿</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-05</td>
+              <td>幂等重放与篡改拦截</td>
+              <td class="mono">pi_3Uq6xd...gmIx</td>
+              <td>同 Key 同参返同一 ID；改金额 $50→$60 报 400 <span class="mono">idempotency_error</span></td>
+              <td>仅超时/5xx 复用原 Key；订单改价必须换发新 Key</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-06</td>
+              <td>多次部分退款费率行为</td>
+              <td class="mono">ch_3Uq765...EBxE</td>
+              <td>连续退 $30 与 $20，<span class="mono">fee=0</span> 且 <span class="mono">refunded=false</span>，留存 $50 有效费率飙至 6.40%</td>
+              <td>对账与售后判退必须查 <span class="mono">amount_refunded</span> 而非布尔位</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-07</td>
+              <td>Radar 分层与就地拦截</td>
+              <td class="mono">ch_3Uq76B...EF98<br>ch_3Uq76C...Uds7</td>
+              <td>69 分默认放行；90 分命中内置规则返 402 且 <span class="mono">not_sent_to_network</span></td>
+              <td>中高风险必须手配 Radar 规则弹 3DS；善用前置拦截省通道费</td>
+            </tr>
+            <tr>
+              <td class="mono">EXP-08</td>
+              <td>EUR / GBP 跨境换汇实测</td>
+              <td class="mono">ch_3Uq76E...LLls<br>ch_3Uq76I...PpTe</td>
+              <td>FR €100 综合费率 5.68%、GB £100 为 5.64%；退 €10 时 1% 换汇费不退</td>
+              <td>非美营收占比高时必须开当地结算户或切本地直连通道</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="full-band">
+      <h2>两批 8 项实测沉淀的 4 条团队防坑红线</h2>
+      <div class="two-by-two">
+        <div>
+          <h3>1. 对账彻底异步化，绝不挂在同步扣款返回上</h3>
+          <p>实测证实 <span class="mono">Charge</span> 在 confirm 瞬间 <span class="mono">balance_transaction</span> 为 <span class="mono">null</span>。财务对账应以 T+1 拉取 <span class="mono">BalanceTransaction</span> 按 <span class="mono">Payout</span> 批次轧账为主，并以 <span class="mono">amount_refunded</span> 校验部分退款。</p>
+        </div>
+        <div>
+          <h3>2. 按“收慢扣快”与真实综合费率做资金测算</h3>
+          <p>新账户收款锁 T+7，拒付 0 秒扣可用余额 115%，跨境+换汇综合费率高达 5.68%，部分退款 50% 后留存费率翻倍至 6.40%。不能拿 2.9% + 30¢ 做毛利预测。</p>
+        </div>
+        <div>
+          <h3>3. 中高风险（elevated）绝不能依赖默认放行</h3>
+          <p>Radar 默认只拦截 90 分极高危（且在发往卡组织前就地挡下），69 分仍会直接放行。上线前必须按品类毛利率配置 <span class="mono">request_3ds</span> 规则把欺诈责任转给发卡行。</p>
+        </div>
+        <div>
+          <h3>4. 幂等键必须绑定金额版本号</h3>
+          <p>同一 <span class="mono">Idempotency-Key</span> 只要金额或币种变化就会被 Stripe 直接 HTTP 400 拦截，服务端生成 Key 需包含订单号、动作与金额版本。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

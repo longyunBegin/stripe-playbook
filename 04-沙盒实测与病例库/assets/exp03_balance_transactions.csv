@@ -1,0 +1,5 @@
+﻿id,type,source,currency,amount_cents,fee_cents,net_cents,status,created_utc,available_on_utc
+txn_3Uq6xFBaNl2Bn8ju0cDIJvuz,charge,ch_3Uq6xFBaNl2Bn8ju0wmVNQPM,usd,10000,320,9680,pending,2026-12-24 08:00:56 UTC,2026-12-31 00:00:00 UTC
+txn_3Uq6xFBaNl2Bn8ju0wgNIBJw,refund,re_3Uq6xFBaNl2Bn8ju0SlnUCO3,usd,-10000,0,-10000,pending,2026-12-24 08:01:06 UTC,2026-12-31 00:00:00 UTC
+txn_3Uq6xOBaNl2Bn8ju0YlVdlwt,charge,ch_3Uq6xOBaNl2Bn8ju0nZ3OVt7,usd,8000,262,7738,pending,2026-12-24 08:01:03 UTC,2026-12-31 00:00:00 UTC
+txn_1Uq6xYBaNl2Bn8juKZjPS8Rg,adjustment,du_1Uq6xXBaNl2Bn8juQOQbA030,usd,-10000,1500,-11500,available,2026-12-24 08:01:11 UTC,2026-12-24 08:01:11 UTC

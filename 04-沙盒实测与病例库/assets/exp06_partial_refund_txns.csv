@@ -1,0 +1,4 @@
+﻿id,type,source,settlement_currency,amount_cents,fee_cents,net_cents,exchange_rate,status,created_utc,available_on_utc
+txn_3Uq765BaNl2Bn8ju1Ty7XHZe,charge,ch_3Uq765BaNl2Bn8ju1llWEBxE,usd,10000,320,9680,,pending,2026-12-24 08:10:01 UTC,2026-12-31 00:00:00 UTC
+txn_3Uq765BaNl2Bn8ju15JUPT89,refund,re_3Uq765BaNl2Bn8ju18zotiHx,usd,-3000,0,-3000,,pending,2026-12-24 08:10:05 UTC,2026-12-31 00:00:00 UTC
+txn_3Uq765BaNl2Bn8ju1aD4cLYl,refund,re_3Uq765BaNl2Bn8ju1knBX8Dm,usd,-2000,0,-2000,,pending,2026-12-24 08:10:06 UTC,2026-12-31 00:00:00 UTC

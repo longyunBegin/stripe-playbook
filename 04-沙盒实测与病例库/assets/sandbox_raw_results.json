@@ -1,0 +1,121 @@
+{
+  "run_at_utc": "2026-12-24 08:00:52 UTC",
+  "stripe_api_version": "2026-12-16.endive",
+  "experiments": {
+    "exp01_retry_and_3ds": {
+      "payment_intent_id": "pi_3Uq6xFBaNl2Bn8ju0esrDrxa",
+      "attempt1_http_status": 402,
+      "attempt1_decline_code": "insufficient_funds",
+      "attempt1_error_code": "card_declined",
+      "status_after_attempt1": "requires_payment_method",
+      "attempt2_http_status": 200,
+      "status_after_attempt2": "succeeded",
+      "latest_charge_id": "ch_3Uq6xFBaNl2Bn8ju0wmVNQPM",
+      "charges_under_same_pi": [
+        {
+          "id": "ch_3Uq6xFBaNl2Bn8ju0wmVNQPM",
+          "status": "succeeded",
+          "paid": true,
+          "failure_code": null,
+          "brand": "visa",
+          "last4": "4242",
+          "balance_transaction": null
+        },
+        {
+          "id": "ch_3Uq6xFBaNl2Bn8ju0jVHX8YR",
+          "status": "failed",
+          "paid": false,
+          "failure_code": "card_declined",
+          "brand": "visa",
+          "last4": "9995",
+          "balance_transaction": null
+        }
+      ],
+      "3ds_payment_intent_id": "pi_3Uq6xNBaNl2Bn8ju07ZoSbXF",
+      "3ds_status": "requires_action",
+      "3ds_next_action_type": "redirect_to_url"
+    },
+    "exp02_manual_partial_capture": {
+      "payment_intent_id": "pi_3Uq6xOBaNl2Bn8ju091Uoa2V",
+      "charge_id": "ch_3Uq6xOBaNl2Bn8ju0nZ3OVt7",
+      "status_after_auth": "requires_capture",
+      "amount_capturable_after_auth": 10000,
+      "created_utc": "2026-12-24 08:01:02 UTC",
+      "capture_before_ts": 1798704062,
+      "capture_before_utc": "2026-12-31 08:01:02 UTC",
+      "partial_capture_http_status": 200,
+      "status_after_partial_capture": "succeeded",
+      "amount_received": 8000,
+      "amount_capturable_after_partial": 0,
+      "second_capture_http_status": 400,
+      "second_capture_error_code": "payment_intent_unexpected_state",
+      "second_capture_error_message": "The remaining amount on this PaymentIntent could not be captured because the remainder of the authorized amount has been released."
+    },
+    "exp03_refund_fee_reconciliation": {
+      "charge_id": "ch_3Uq6xFBaNl2Bn8ju0wmVNQPM",
+      "charge_txn": {
+        "id": "txn_3Uq6xFBaNl2Bn8ju0cDIJvuz",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "status": "pending",
+        "created_utc": "2026-12-24 08:00:56 UTC",
+        "available_on_utc": "2026-12-31 00:00:00 UTC",
+        "fee_details": [
+          {
+            "amount": 320,
+            "application": null,
+            "currency": "usd",
+            "description": "Stripe processing fees",
+            "type": "stripe_fee"
+          }
+        ]
+      },
+      "refund_id": "re_3Uq6xFBaNl2Bn8ju0SlnUCO3",
+      "refund_txn": {
+        "id": "txn_3Uq6xFBaNl2Bn8ju0wgNIBJw",
+        "type": "refund",
+        "amount": -10000,
+        "fee": 0,
+        "net": -10000,
+        "status": "pending",
+        "created_utc": "2026-12-24 08:01:06 UTC",
+        "available_on_utc": "2026-12-31 00:00:00 UTC"
+      },
+      "net_sum_after_full_refund_cents": -320
+    },
+    "exp04_dispute_withdrawal": {
+      "payment_intent_id": "pi_3Uq6xXBaNl2Bn8ju1dSArT7v",
+      "charge_id": "ch_3Uq6xXBaNl2Bn8ju1BAIXfkX",
+      "dispute_found": true,
+      "dispute_id": "du_1Uq6xXBaNl2Bn8juQOQbA030",
+      "dispute_status": "needs_response",
+      "dispute_reason": "fraudulent",
+      "dispute_amount": 10000,
+      "evidence_due_by_utc": "2027-01-01 23:59:59 UTC",
+      "dispute_balance_transactions": [
+        {
+          "id": "txn_1Uq6xYBaNl2Bn8juKZjPS8Rg",
+          "type": "adjustment",
+          "amount": -10000,
+          "fee": 1500,
+          "net": -11500,
+          "status": "available",
+          "description": "Chargeback withdrawal for ch_3Uq6xXBaNl2Bn8ju1BAIXfkX"
+        }
+      ]
+    },
+    "exp05_idempotency": {
+      "idempotency_key": "exp05-idemp-1798099275",
+      "call1_http": 200,
+      "call1_pi_id": "pi_3Uq6xdBaNl2Bn8ju0D5bgmIx",
+      "call2_same_params_http": 200,
+      "call2_same_params_pi_id": "pi_3Uq6xdBaNl2Bn8ju0D5bgmIx",
+      "same_pi_returned": true,
+      "call3_tampered_amount_http": 400,
+      "call3_error_type": "idempotency_error",
+      "call3_error_message": "Keys for idempotent requests can only be used with the same parameters they were first used with. Try using a key other than 'exp05-idemp-1798099275' if you meant to execute a different request."
+    }
+  }
+}

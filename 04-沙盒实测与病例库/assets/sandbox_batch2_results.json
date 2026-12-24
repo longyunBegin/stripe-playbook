@@ -1,0 +1,141 @@
+{
+  "run_at_utc": "2026-12-24 08:10:01 UTC",
+  "stripe_api_version": "2026-12-16.endive",
+  "experiments": {
+    "exp06_partial_refund": {
+      "payment_intent_id": "pi_3Uq765BaNl2Bn8ju1YYJdYsu",
+      "charge_id": "ch_3Uq765BaNl2Bn8ju1llWEBxE",
+      "charge_txn": {
+        "id": "txn_3Uq765BaNl2Bn8ju1Ty7XHZe",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680
+      },
+      "refund1_30usd": {
+        "id": "re_3Uq765BaNl2Bn8ju18zotiHx",
+        "txn_id": "txn_3Uq765BaNl2Bn8ju15JUPT89",
+        "amount": -3000,
+        "fee": 0,
+        "net": -3000
+      },
+      "refund2_20usd": {
+        "id": "re_3Uq765BaNl2Bn8ju1knBX8Dm",
+        "txn_id": "txn_3Uq765BaNl2Bn8ju1aD4cLYl",
+        "amount": -2000,
+        "fee": 0,
+        "net": -2000
+      },
+      "charge_amount_refunded_total": 5000,
+      "charge_fully_refunded_flag": false,
+      "remaining_net_cents": 4680,
+      "effective_fee_rate_on_kept_50usd_pct": 6.4
+    },
+    "exp07_radar_risk": {
+      "elevated_card": {
+        "http_status": 200,
+        "payment_intent_id": "pi_3Uq76BBaNl2Bn8ju0glFQxLe",
+        "pi_status": "succeeded",
+        "charge_id": "ch_3Uq76BBaNl2Bn8ju0egVEF98",
+        "outcome": {
+          "advice_code": null,
+          "network_advice_code": null,
+          "network_decline_code": null,
+          "network_status": "approved_by_network",
+          "reason": null,
+          "risk_level": "elevated",
+          "risk_score": 69,
+          "seller_message": "Payment complete.",
+          "type": "authorized"
+        }
+      },
+      "highest_card": {
+        "http_status": 402,
+        "error_code": "card_declined",
+        "decline_code": "fraudulent",
+        "error_message": "Your card was declined.",
+        "charge_id": "ch_3Uq76CBaNl2Bn8ju0d9uUds7",
+        "outcome": {
+          "advice_code": null,
+          "network_advice_code": null,
+          "network_decline_code": null,
+          "network_status": "not_sent_to_network",
+          "reason": "rule",
+          "risk_level": "highest",
+          "risk_score": 90,
+          "rule": "block_if_high_fraud_dispute_score",
+          "seller_message": "One of your rules blocked this payment.",
+          "type": "blocked"
+        }
+      }
+    },
+    "exp08_fx_multicurrency": {
+      "eur_charge": {
+        "payment_intent_id": "pi_3Uq76EBaNl2Bn8ju1AAeu6Hf",
+        "charge_id": "ch_3Uq76EBaNl2Bn8ju1GlILLls",
+        "presentment_currency": "eur",
+        "presentment_amount": 10000,
+        "card_country": "FR",
+        "settlement_currency": "usd",
+        "settlement_amount": 10687,
+        "exchange_rate": 1.06869,
+        "fee": 607,
+        "net": 10080,
+        "effective_fee_pct": 5.68,
+        "fee_details": [
+          {
+            "amount": 107,
+            "application": null,
+            "currency": "usd",
+            "description": "Stripe currency conversion fee",
+            "type": "stripe_fee"
+          },
+          {
+            "amount": 500,
+            "application": null,
+            "currency": "usd",
+            "description": "Stripe processing fees",
+            "type": "stripe_fee"
+          }
+        ]
+      },
+      "eur_partial_refund_10eur": {
+        "refund_id": "re_3Uq76EBaNl2Bn8ju1ZurQt5A",
+        "txn_id": "txn_3Uq76EBaNl2Bn8ju1aDUjhqm",
+        "settlement_currency": "usd",
+        "settlement_amount": -1069,
+        "exchange_rate": 1.06869,
+        "fee": 0,
+        "net": -1069
+      },
+      "gbp_charge": {
+        "payment_intent_id": "pi_3Uq76IBaNl2Bn8ju1EUqpYld",
+        "charge_id": "ch_3Uq76IBaNl2Bn8ju1FshPpTe",
+        "presentment_currency": "gbp",
+        "presentment_amount": 10000,
+        "card_country": "GB",
+        "settlement_currency": "usd",
+        "settlement_amount": 12770,
+        "exchange_rate": 1.27704,
+        "fee": 720,
+        "net": 12050,
+        "effective_fee_pct": 5.64,
+        "fee_details": [
+          {
+            "amount": 592,
+            "application": null,
+            "currency": "usd",
+            "description": "Stripe processing fees",
+            "type": "stripe_fee"
+          },
+          {
+            "amount": 128,
+            "application": null,
+            "currency": "usd",
+            "description": "Stripe currency conversion fee",
+            "type": "stripe_fee"
+          }
+        ]
+      }
+    }
+  }
+}
