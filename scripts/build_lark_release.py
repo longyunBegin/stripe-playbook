@@ -462,33 +462,49 @@ showPage(initId);
 
 
 # ==========================================================================
-# 2. Markdown -> Native DOCX for Lark（飞书云文档一键导入）
+# 2. Markdown -> Apple-Style Clean DOCX for Lark（无黑竖线、浅灰底纹、按章拆包）
 # ==========================================================================
-def build_lark_docx(pages_data: list) -> Path:
+def _configure_docx_doc():
     from docx import Document
     from docx.shared import Inches, Pt, RGBColor
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
 
     doc = Document()
-
-    # Page margins
     for sec in doc.sections:
         sec.top_margin = Inches(0.85)
         sec.bottom_margin = Inches(0.85)
-        sec.left_margin = Inches(0.9)
-        sec.right_margin = Inches(0.9)
+        sec.left_margin = Inches(0.85)
+        sec.right_margin = Inches(0.85)
 
     normal = doc.styles["Normal"]
     normal.font.name = "PingFang SC"
     normal.font.size = Pt(10.5)
     normal.font.color.rgb = RGBColor(0x1D, 0x1D, 0x1F)
-    normal.paragraph_format.line_spacing = 1.5
-    normal.paragraph_format.space_after = Pt(6)
+    normal.paragraph_format.line_spacing = 1.55
+    normal.paragraph_format.space_after = Pt(7)
+
+    for lvl, (sz, before, after) in {
+        "Heading 1": (20, 14, 10),
+        "Heading 2": (15, 18, 7),
+        "Heading 3": (12.5, 13, 5),
+        "Heading 4": (11, 10, 4),
+    }.items():
+        st = doc.styles[lvl]
+        st.font.name = "PingFang SC"
+        st.font.size = Pt(sz)
+        st.font.bold = True
+        st.font.color.rgb = RGBColor(0x1D, 0x1D, 0x1F)
+        st.paragraph_format.space_before = Pt(before)
+        st.paragraph_format.space_after = Pt(after)
+    return doc
+
+
+def _append_md_to_docx(doc, pdata: dict):
+    from docx.shared import Inches, Pt, RGBColor
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
 
     def add_formatted_runs(p, text: str):
-        # Strip markdown links [label](url) -> label
         text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1", text)
         tokens = re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", text)
         for tok in tokens:
@@ -497,21 +513,203 @@ def build_lark_docx(pages_data: list) -> Path:
             if tok.startswith("**") and tok.endswith("**"):
                 r = p.add_run(tok[2:-2])
                 r.bold = True
+                r.font.color.rgb = RGBColor(0x1D, 0x1D, 0x1F)
             elif tok.startswith("`") and tok.endswith("`"):
                 r = p.add_run(tok[1:-1])
                 r.font.name = "Menlo"
                 r.font.size = Pt(9.5)
-                r.font.color.rgb = RGBColor(0x00, 0x55, 0xB8)
+                r.font.color.rgb = RGBColor(0x00, 0x71, 0xE3)
             else:
                 p.add_run(tok)
 
-    def shade_cell(cell, hex_color: str):
-        tcPr = cell._tc.get_or_add_tcPr()
+    def shade_para(p, hex_color: str, left_bar: str = None):
+        pPr = p._p.get_or_add_pPr()
         shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
         shd.set(qn("w:fill"), hex_color)
-        tcPr.append(shd)
+        pPr.append(shd)
+        if left_bar:
+            pBdr = OxmlElement("w:pBdr")
+            left = OxmlElement("w:left")
+            left.set(qn("w:val"), "single")
+            left.set(qn("w:sz"), "12")
+            left.set(qn("w:space"), "8")
+            left.set(qn("w:color"), left_bar)
+            pBdr.append(left)
+            pPr.append(pBdr)
 
-    # Cover title
+    def style_apple_table(tbl):
+        tblPr = tbl._tbl.tblPr
+        borders = OxmlElement("w:tblBorders")
+        spec = {
+            "top": ("single", "6", "D2D2D7"),
+            "bottom": ("single", "6", "D2D2D7"),
+            "insideH": ("single", "4", "E5E5EA"),
+            "left": ("none", "0", "auto"),
+            "right": ("none", "0", "auto"),
+            "insideV": ("none", "0", "auto"),
+        }
+        for side, (val, sz, color) in spec.items():
+            el = OxmlElement(f"w:{side}")
+            el.set(qn("w:val"), val)
+            if val != "none":
+                el.set(qn("w:sz"), sz)
+                el.set(qn("w:color"), color)
+            borders.append(el)
+        tblPr.append(borders)
+
+    def style_cell(cell, fill_hex: str = None):
+        tcPr = cell._tc.get_or_add_tcPr()
+        if fill_hex:
+            shd = OxmlElement("w:shd")
+            shd.set(qn("w:fill"), fill_hex)
+            tcPr.append(shd)
+        tcMar = OxmlElement("w:tcMar")
+        for side, val in (("top", "110"), ("bottom", "110"), ("left", "140"), ("right", "140")):
+            m = OxmlElement(f"w:{side}")
+            m.set(qn("w:w"), val)
+            m.set(qn("w:type"), "dxa")
+            tcMar.append(m)
+        tcPr.append(tcMar)
+
+    lines = pdata["md"].splitlines()
+    i = 0
+    n = len(lines)
+    while i < n:
+        line = lines[i]
+        s = line.strip()
+        if not s or re.match(r"^[-*_]{3,}$", s):
+            i += 1
+            continue
+
+        if s.startswith("```"):
+            lang = s[3:].strip()
+            code_lines = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            i += 1
+            if lang == "mermaid":
+                lbl = doc.add_paragraph()
+                lbl.paragraph_format.space_before = Pt(8)
+                lbl.paragraph_format.space_after = Pt(2)
+                lr = lbl.add_run("【Mermaid 流程图 · 可在飞书内直接转为原生流程图块】")
+                lr.font.size = Pt(9)
+                lr.font.bold = True
+                lr.font.color.rgb = RGBColor(0x6E, 0x6E, 0x73)
+            cp = doc.add_paragraph()
+            cp.paragraph_format.left_indent = Inches(0.18)
+            cp.paragraph_format.right_indent = Inches(0.18)
+            cp.paragraph_format.space_before = Pt(4)
+            cp.paragraph_format.space_after = Pt(10)
+            cp.paragraph_format.line_spacing = 1.35
+            shade_para(cp, "F5F5F7")
+            r = cp.add_run("\n".join(code_lines))
+            r.font.name = "Menlo"
+            r.font.size = Pt(8.8)
+            r.font.color.rgb = RGBColor(0x1D, 0x1D, 0x1F)
+            continue
+
+        img_m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", s)
+        if img_m:
+            alt, src_img = img_m.group(1), img_m.group(2)
+            img_path = resolve_img(pdata["rel"], src_img)
+            img_p = doc.add_paragraph()
+            img_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            img_p.paragraph_format.space_before = Pt(10)
+            img_p.paragraph_format.space_after = Pt(4)
+            img_p.add_run().add_picture(str(img_path), width=Inches(6.0))
+            if alt:
+                cap = doc.add_paragraph(alt)
+                cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                cap.paragraph_format.space_after = Pt(12)
+                cap.runs[0].font.size = Pt(9)
+                cap.runs[0].font.color.rgb = RGBColor(0x6E, 0x6E, 0x73)
+            i += 1
+            continue
+
+        hm = re.match(r"^(#{1,4})\s+(.+)$", s)
+        if hm:
+            lvl = min(len(hm.group(1)), 4)
+            title_clean = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1", hm.group(2)).replace("`", "")
+            doc.add_heading(title_clean, level=lvl)
+            i += 1
+            continue
+
+        if s.startswith(">"):
+            qlines = []
+            while i < n and lines[i].strip().startswith(">"):
+                qlines.append(re.sub(r"^>\s?", "", lines[i].strip()))
+                i += 1
+            qp = doc.add_paragraph()
+            qp.paragraph_format.left_indent = Inches(0.16)
+            qp.paragraph_format.right_indent = Inches(0.16)
+            qp.paragraph_format.space_before = Pt(8)
+            qp.paragraph_format.space_after = Pt(10)
+            shade_para(qp, "F5F5F7", left_bar="0071E3")
+            add_formatted_runs(qp, "\n".join(q for q in qlines if q))
+            for run in qp.runs:
+                run.font.size = Pt(9.8)
+                run.font.color.rgb = RGBColor(0x42, 0x42, 0x45)
+            continue
+
+        if "|" in s and i + 1 < n and re.match(r"^\|?[\s:-]+\|[\s|:-]+$", lines[i + 1].strip()):
+            def split_row(r):
+                return [c.strip() for c in r.strip().strip("|").split("|")]
+
+            headers = split_row(lines[i])
+            i += 2
+            rows = []
+            while i < n and "|" in lines[i] and lines[i].strip():
+                rows.append(split_row(lines[i]))
+                i += 1
+            tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
+            style_apple_table(tbl)
+            for c_idx, htext in enumerate(headers):
+                cell = tbl.rows[0].cells[c_idx]
+                style_cell(cell, fill_hex="F5F5F7")
+                p = cell.paragraphs[0]
+                p.paragraph_format.space_after = Pt(0)
+                r = p.add_run(re.sub(r"[*`]", "", htext))
+                r.bold = True
+                r.font.size = Pt(9.5)
+                r.font.color.rgb = RGBColor(0x6E, 0x6E, 0x73)
+            for r_idx, row in enumerate(rows, 1):
+                for c_idx in range(min(len(row), len(headers))):
+                    cell = tbl.rows[r_idx].cells[c_idx]
+                    style_cell(cell)
+                    p = cell.paragraphs[0]
+                    p.paragraph_format.space_after = Pt(0)
+                    p.paragraph_format.line_spacing = 1.4
+                    add_formatted_runs(p, row[c_idx])
+                    for run in p.runs:
+                        run.font.size = Pt(9.5)
+            sp = doc.add_paragraph()
+            sp.paragraph_format.space_after = Pt(4)
+            continue
+
+        if re.match(r"^(\s*[-*+]|\s*\d+\.)\s+", line):
+            item_text = re.sub(r"^(\s*[-*+]|\s*\d+\.)\s+", "", line)
+            item_text = re.sub(r"^\[x\]\s+", "☑ ", item_text, flags=re.I)
+            item_text = re.sub(r"^\[\s\]\s+", "☐ ", item_text)
+            lp = doc.add_paragraph(style="List Bullet")
+            lp.paragraph_format.space_after = Pt(4)
+            add_formatted_runs(lp, item_text)
+            i += 1
+            continue
+
+        p = doc.add_paragraph()
+        add_formatted_runs(p, s)
+        i += 1
+
+
+def build_lark_docx(pages_data: list) -> Path:
+    from docx.shared import RGBColor
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+    doc = _configure_docx_doc()
     cover = doc.add_heading("Stripe Playbook · 第一性原理全景手册", level=0)
     cover.alignment = WD_ALIGN_PARAGRAPH.LEFT
     sub = doc.add_paragraph("本手册涵盖新手 15 图全链路实操、底层清结算/账本/风控/工程机制、2026 动态规则基准表与 8 项沙盒实测记录。")
@@ -520,108 +718,38 @@ def build_lark_docx(pages_data: list) -> Path:
     for idx, pdata in enumerate(pages_data):
         if idx > 0:
             doc.add_page_break()
-
-        lines = pdata["md"].splitlines()
-        i = 0
-        n = len(lines)
-        while i < n:
-            line = lines[i]
-            s = line.strip()
-            if not s or re.match(r"^[-*_]{3,}$", s):
-                i += 1
-                continue
-
-            if s.startswith("```"):
-                lang = s[3:].strip()
-                code_lines = []
-                i += 1
-                while i < n and not lines[i].strip().startswith("```"):
-                    code_lines.append(lines[i])
-                    i += 1
-                i += 1
-                cp = doc.add_paragraph()
-                cp.paragraph_format.left_indent = Inches(0.2)
-                r = cp.add_run(("\n".join(code_lines)))
-                r.font.name = "Menlo"
-                r.font.size = Pt(8.8)
-                r.font.color.rgb = RGBColor(0x33, 0x41, 0x55)
-                continue
-
-            img_m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", s)
-            if img_m:
-                alt, src = img_m.group(1), img_m.group(2)
-                img_path = resolve_img(pdata["rel"], src)
-                doc.add_picture(str(img_path), width=Inches(6.2))
-                if alt:
-                    cap = doc.add_paragraph(alt)
-                    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    cap.runs[0].font.size = Pt(9)
-                    cap.runs[0].font.color.rgb = RGBColor(0x6E, 0x6E, 0x73)
-                i += 1
-                continue
-
-            hm = re.match(r"^(#{1,4})\s+(.+)$", s)
-            if hm:
-                lvl = min(len(hm.group(1)), 4)
-                title_clean = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1", hm.group(2)).replace("`", "")
-                doc.add_heading(title_clean, level=lvl)
-                i += 1
-                continue
-
-            if s.startswith(">"):
-                qlines = []
-                while i < n and lines[i].strip().startswith(">"):
-                    qlines.append(re.sub(r"^>\s?", "", lines[i].strip()))
-                    i += 1
-                qp = doc.add_paragraph()
-                qp.paragraph_format.left_indent = Inches(0.22)
-                add_formatted_runs(qp, " ".join(q for q in qlines if q))
-                for run in qp.runs:
-                    run.font.color.rgb = RGBColor(0x42, 0x42, 0x45)
-                continue
-
-            if "|" in s and i + 1 < n and re.match(r"^\|?[\s:-]+\|[\s|:-]+$", lines[i + 1].strip()):
-                def split_row(r):
-                    return [c.strip() for c in r.strip().strip("|").split("|")]
-
-                headers = split_row(lines[i])
-                i += 2
-                rows = []
-                while i < n and "|" in lines[i] and lines[i].strip():
-                    rows.append(split_row(lines[i]))
-                    i += 1
-                tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
-                tbl.style = "Table Grid"
-                for c_idx, htext in enumerate(headers):
-                    cell = tbl.rows[0].cells[c_idx]
-                    shade_cell(cell, "F5F5F7")
-                    p = cell.paragraphs[0]
-                    p.paragraph_format.space_after = Pt(2)
-                    add_formatted_runs(p, f"**{htext}**")
-                for r_idx, row in enumerate(rows, 1):
-                    for c_idx in range(min(len(row), len(headers))):
-                        p = tbl.rows[r_idx].cells[c_idx].paragraphs[0]
-                        p.paragraph_format.space_after = Pt(2)
-                        add_formatted_runs(p, row[c_idx])
-                doc.add_paragraph()
-                continue
-
-            if re.match(r"^(\s*[-*+]|\s*\d+\.)\s+", line):
-                item_text = re.sub(r"^(\s*[-*+]|\s*\d+\.)\s+", "", line)
-                item_text = re.sub(r"^\[x\]\s+", "☑ ", item_text, flags=re.I)
-                item_text = re.sub(r"^\[\s\]\s+", "☐ ", item_text)
-                lp = doc.add_paragraph(style="List Bullet")
-                add_formatted_runs(lp, item_text)
-                i += 1
-                continue
-
-            p = doc.add_paragraph()
-            add_formatted_runs(p, s)
-            i += 1
+        _append_md_to_docx(doc, pdata)
 
     out_path = DIST / "Stripe-Playbook-完整手册-飞书导入版.docx"
     doc.save(str(out_path))
     return out_path
+
+
+def build_lark_chapters_docx(pages_data: list) -> Path:
+    """方案 A：按章拆分输出精排 .docx（无黑竖线表 + 浅灰引用/代码底纹），供飞书『批量导入』直接建知识库目录树。"""
+    ch_dir = DIST / "lark_chapters"
+    if ch_dir.exists():
+        shutil.rmtree(ch_dir)
+    ch_dir.mkdir(parents=True, exist_ok=True)
+
+    for idx, pdata in enumerate(pages_data):
+        doc = _configure_docx_doc()
+        _append_md_to_docx(doc, pdata)
+        safe_title = re.sub(r'[\\/:*?"<>|\s]+', "-", pdata["title"]).strip("-")
+        fname = f"{idx:02d}-{safe_title}.docx"
+        doc.save(str(ch_dir / fname))
+
+    polish_prompt = (
+        "# 批量导入飞书后，发给 Dola Work 的精准排版指令（直接复制）\n\n"
+        "请帮我按苹果极简知识库风格，对刚导入的 Stripe Playbook 云文档做原生精排（不要改动任何业务数据与结论，也不要引入任何外部链接）：\n"
+        "1. 把所有带浅灰底纹的导读/要点提示段落，转为飞书原生「高亮块（Callout）」，使用简洁中性灰或浅蓝配色；\n"
+        "2. 把所有带【Mermaid 流程图】标记的代码块，转为飞书原生 Mermaid 流程图块；其余代码段转为飞书原生代码块；\n"
+        "3. 检查表格列宽，开启首行表头样式并确保文字不挤压换行；\n"
+        "4. 在《00-全景导航首页》中，把各章文字链接替换成刚导入的对应飞书子文档链接，作为全团队唯一对外入口。\n"
+    )
+    assert_clean(polish_prompt, "lark_chapters/DOLA_POLISH_PROMPT.txt")
+    (ch_dir / "DOLA_POLISH_PROMPT.txt").write_text(polish_prompt, encoding="utf-8")
+    return ch_dir
 
 
 # ==========================================================================
@@ -756,12 +884,14 @@ def main():
 
     html_out = build_offline_html(pages_data)
     docx_out = build_lark_docx(pages_data)
+    ch_dir = build_lark_chapters_docx(pages_data)
     clean_dir = build_lark_clean_dir(pages_data)
 
     print("OK! 飞书与 Dola Work 脱敏打包完成（隐私零泄露校验通过）：")
-    print(f"  1. {docx_out}  ({docx_out.stat().st_size / 1024 / 1024:.2f} MB)")
-    print(f"  2. {html_out}  ({html_out.stat().st_size / 1024 / 1024:.2f} MB)")
-    print(f"  3. {clean_dir}/  (含 UPDATE_LOG.md 与 DOLA_PROMPT.txt)")
+    print(f"  1. {ch_dir}/  ({len(pages_data)} 篇按章精排 .docx，供飞书『批量导入』)")
+    print(f"  2. {docx_out}  ({docx_out.stat().st_size / 1024 / 1024:.2f} MB)")
+    print(f"  3. {html_out}  ({html_out.stat().st_size / 1024 / 1024:.2f} MB)")
+    print(f"  4. {clean_dir}/  (含 UPDATE_LOG.md 与 DOLA_PROMPT.txt)")
 
 
 if __name__ == "__main__":
