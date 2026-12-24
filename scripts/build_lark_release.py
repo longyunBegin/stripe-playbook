@@ -818,6 +818,31 @@ def build_lark_clean_dir(pages_data: list) -> Path:
                 shutil.copy2(img_src, img_dest)
                 copied_imgs.add(str(img_dest))
 
+    # 同步并追踪《可视化实测简报.html》的增量变动（纳入哈希比对、UPDATE_LOG 与 LATEST_DIFF）
+    brief_src = ROOT / "04-沙盒实测与病例库/可视化实测简报.html"
+    brief_tracked = False
+    if brief_src.exists():
+        brief_rel = "可视化实测简报.html"
+        brief_clean = sanitize_text(brief_src.read_text(encoding="utf-8"))
+        assert_clean(brief_clean, f"lark_clean/{brief_rel}")
+        (DIST / brief_rel).write_text(brief_clean, encoding="utf-8")
+        (clean_root / brief_rel).write_text(brief_clean, encoding="utf-8")
+        bh = hashlib.sha256(brief_clean.encode("utf-8")).hexdigest()
+        new_hashes[brief_rel] = bh
+        brief_tracked = True
+        if brief_rel not in prev_hashes:
+            added.append((brief_rel, "可视化实测简报（HTML 汇报版）"))
+            diff_blocks.append(
+                f"### [新增] 可视化实测简报（HTML 汇报版） (`{brief_rel}`)\n\n"
+                "本地文件位于 `dist/lark_clean/可视化实测简报.html`（纯内联 SVG、零外链），请同步上传至飞书「学习成果」目录（或转为 PDF 上传以便在线预览）。\n"
+            )
+        elif prev_hashes[brief_rel] != bh:
+            updated.append((brief_rel, "可视化实测简报（HTML 汇报版）"))
+            diff_blocks.append(
+                f"### [修改] 可视化实测简报（HTML 汇报版） (`{brief_rel}`)\n\n"
+                "内容已更新，请用 `dist/lark_clean/可视化实测简报.html` 覆盖上传新版本（保持原飞书文件链接不变）。\n"
+            )
+
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     if added or updated or prev_rev == 0:
         rev = prev_rev + 1
@@ -875,6 +900,8 @@ def build_lark_clean_dir(pages_data: list) -> Path:
     ]
     for idx, pdata in enumerate(pages_data):
         map_lines.append(f"| {idx:02d} | `{pdata['rel']}` | {pdata['title']} | （待匹配） | （待填入） |")
+    if brief_tracked:
+        map_lines.append(f"| {len(pages_data):02d} | `可视化实测简报.html` | 可视化实测简报（HTML 汇报版） | （待匹配） | （待填入） |")
     map_text = "\n".join(map_lines) + "\n"
     assert_clean(map_text, "lark_clean/DOLA_MAP_TEMPLATE.md")
     (clean_root / "DOLA_MAP_TEMPLATE.md").write_text(map_text, encoding="utf-8")
@@ -943,13 +970,6 @@ def main():
     # 1. 先执行纯标准库产出（零第三方依赖，本机任意 python3 均可直接跑通）
     clean_dir = build_lark_clean_dir(pages_data)
     html_out = build_offline_html(pages_data)
-
-    brief_src = ROOT / "04-沙盒实测与病例库/可视化实测简报.html"
-    if brief_src.exists():
-        brief_clean = sanitize_text(brief_src.read_text(encoding="utf-8"))
-        assert_clean(brief_clean, "可视化实测简报.html")
-        (DIST / "可视化实测简报.html").write_text(brief_clean, encoding="utf-8")
-        (clean_dir / "可视化实测简报.html").write_text(brief_clean, encoding="utf-8")
 
     # 2. 按需生成 .docx（若本机未装 python-docx 则自动跳过，不影响 Dola Work 增量同步）
     docx_out = None
