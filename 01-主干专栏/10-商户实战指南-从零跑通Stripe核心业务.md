@@ -133,7 +133,7 @@ flowchart LR
   - 净额验证：`BalanceTransaction.net == amount - fee`
 - **第二段（Stripe 账本 ↔ 银行回单，核对每笔到账）**：
   以 `payout_id` 为聚合键：
-  $$\text{银行实到金额} = \text{Payout.amount} = \sum (\text{该批次关联的所有 BalanceTransaction.net})$$
+    - 勾稽等式：`银行实到金额 = Payout.amount = Σ（该批次关联的所有 BalanceTransaction.net）`
   凡是 `available_on` 落在下个月、状态仍为 `pending` 的流水，统一归入财务**“在途资金（Pending Balance）”**科目，跨月就能 100% 平掉。
 
 ### 2. 四类常见长短款排查与调账手册
