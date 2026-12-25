@@ -1,0 +1,793 @@
+{
+  "experiment": "EXP-10",
+  "started_at": "2026-12-25T05:29:57.684627+00:00",
+  "timeline": [
+    {
+      "stage": "clock_created",
+      "data": {
+        "id": "clock_1UqR4jBaNl2Bn8juUOWu69Yu",
+        "frozen_time": "2026-12-25 05:29 UTC"
+      }
+    },
+    {
+      "stage": "card_attached_good_4242",
+      "data": {
+        "pm": "pm_1UqR4lBaNl2Bn8ju49goi24F",
+        "last4": "4242"
+      }
+    },
+    {
+      "stage": "prices",
+      "data": {
+        "basic": "price_1UqR4mBaNl2Bn8ju9KgJ05bH",
+        "pro": "price_1UqR4nBaNl2Bn8juxB8fpQof"
+      }
+    },
+    {
+      "stage": "sub_trialing",
+      "data": {
+        "status": "trialing",
+        "current_period_start": "2026-12-25 05:29 UTC",
+        "current_period_end": "2027-01-08 05:29 UTC",
+        "trial_end": "2027-01-08 05:29 UTC",
+        "cancel_at": null,
+        "canceled_at": null,
+        "latest_invoice": "in_1UqR4nBaNl2Bn8junrutakig",
+        "price_amount": 1900
+      }
+    },
+    {
+      "stage": "invoice_trial",
+      "data": {
+        "id": "in_1UqR4nBaNl2Bn8junrutakig",
+        "number": "OYG04GJA-0001",
+        "status": "paid",
+        "amount_due": 0,
+        "amount_paid": 0,
+        "attempt_count": 0,
+        "next_payment_attempt": null,
+        "billing_reason": "subscription_create",
+        "lines": [
+          {
+            "description": "Free trial for 1 × EXP10 订阅演示",
+            "amount": 0,
+            "proration": null,
+            "period_start": "2026-12-25 05:29 UTC",
+            "period_end": "2027-01-08 05:29 UTC"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "clock_advance_trial_end_plus_1d",
+      "data": {
+        "frozen_time": 1799472597,
+        "at": "2027-01-09 05:29 UTC",
+        "status": "ready"
+      }
+    },
+    {
+      "stage": "sub_after_trial",
+      "data": {
+        "status": "active",
+        "current_period_start": "2027-01-08 05:29 UTC",
+        "current_period_end": "2027-02-08 05:29 UTC",
+        "trial_end": "2027-01-08 05:29 UTC",
+        "cancel_at": null,
+        "canceled_at": null,
+        "latest_invoice": "in_1UqR4tBaNl2Bn8juxkOfT53r",
+        "price_amount": 1900
+      }
+    },
+    {
+      "stage": "invoice_first_paid",
+      "data": {
+        "id": "in_1UqR4tBaNl2Bn8juxkOfT53r",
+        "number": "OYG04GJA-0002",
+        "status": "paid",
+        "amount_due": 1900,
+        "amount_paid": 1900,
+        "attempt_count": 1,
+        "next_payment_attempt": null,
+        "billing_reason": "subscription_cycle",
+        "lines": [
+          {
+            "description": "1 × EXP10 订阅演示 (at $19.00 / month)",
+            "amount": 1900,
+            "proration": null,
+            "period_start": "2027-01-08 05:29 UTC",
+            "period_end": "2027-02-08 05:29 UTC"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "clock_advance_mid_cycle_day10_of_period",
+      "data": {
+        "frozen_time": 1800336597,
+        "at": "2027-01-19 05:29 UTC",
+        "status": "ready"
+      }
+    },
+    {
+      "stage": "upgrade_done",
+      "data": {
+        "status": "active",
+        "latest_invoice": "in_1UqR58BaNl2Bn8juJR3rZilO"
+      }
+    },
+    {
+      "stage": "invoice_proration",
+      "data": {
+        "id": "in_1UqR58BaNl2Bn8juJR3rZilO",
+        "number": "OYG04GJA-0003",
+        "status": "paid",
+        "amount_due": 1935,
+        "amount_paid": 1935,
+        "attempt_count": 1,
+        "next_payment_attempt": null,
+        "billing_reason": "subscription_update",
+        "lines": [
+          {
+            "description": "Unused time on EXP10 订阅演示 after 19 Jan 2027",
+            "amount": -1226,
+            "proration": null,
+            "period_start": "2027-01-19 05:29 UTC",
+            "period_end": "2027-02-08 05:29 UTC"
+          },
+          {
+            "description": "Remaining time on EXP10 订阅演示 after 19 Jan 2027",
+            "amount": 3161,
+            "proration": null,
+            "period_start": "2027-01-19 05:29 UTC",
+            "period_end": "2027-02-08 05:29 UTC"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "sub_after_upgrade",
+      "data": {
+        "status": "active",
+        "current_period_start": "2027-01-08 05:29 UTC",
+        "current_period_end": "2027-02-08 05:29 UTC",
+        "trial_end": "2027-01-08 05:29 UTC",
+        "cancel_at": null,
+        "canceled_at": null,
+        "latest_invoice": "in_1UqR58BaNl2Bn8juJR3rZilO",
+        "price_amount": 4900
+      }
+    },
+    {
+      "stage": "card_attached_failing_0341",
+      "data": {
+        "pm": "pm_1UqR5CBaNl2Bn8juk4dpSIRV",
+        "last4": "0341"
+      }
+    },
+    {
+      "stage": "clock_advance_renewal_fail_day",
+      "data": {
+        "frozen_time": 1802150997,
+        "at": "2027-02-09 05:29 UTC",
+        "status": "ready"
+      }
+    },
+    {
+      "stage": "sub_renewal_failed",
+      "data": {
+        "status": "past_due",
+        "current_period_start": "2027-02-08 05:29 UTC",
+        "current_period_end": "2027-03-08 05:29 UTC",
+        "trial_end": "2027-01-08 05:29 UTC",
+        "cancel_at": null,
+        "canceled_at": null,
+        "latest_invoice": "in_1UqR5gBaNl2Bn8ju7XaTtORm",
+        "price_amount": 4900
+      }
+    },
+    {
+      "stage": "invoice_renewal_failed",
+      "data": {
+        "id": "in_1UqR5gBaNl2Bn8ju7XaTtORm",
+        "number": "OYG04GJA-0004",
+        "status": "open",
+        "amount_due": 4900,
+        "amount_paid": 0,
+        "attempt_count": 1,
+        "next_payment_attempt": "2027-02-10 03:11 UTC",
+        "billing_reason": "subscription_cycle",
+        "lines": [
+          {
+            "description": "1 × EXP10 订阅演示 (at $49.00 / month)",
+            "amount": 4900,
+            "proration": null,
+            "period_start": "2027-02-08 05:29 UTC",
+            "period_end": "2027-03-08 05:29 UTC"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "clock_advance_retry_window_plus_3d",
+      "data": {
+        "frozen_time": 1802410197,
+        "at": "2027-02-12 05:29 UTC",
+        "status": "ready"
+      }
+    },
+    {
+      "stage": "sub_retry_plus_3d",
+      "data": {
+        "status": "past_due",
+        "current_period_start": "2027-02-08 05:29 UTC",
+        "current_period_end": "2027-03-08 05:29 UTC",
+        "trial_end": "2027-01-08 05:29 UTC",
+        "cancel_at": null,
+        "canceled_at": null,
+        "latest_invoice": "in_1UqR5gBaNl2Bn8ju7XaTtORm",
+        "price_amount": 4900
+      }
+    },
+    {
+      "stage": "invoice_retry_plus_3d",
+      "data": {
+        "id": "in_1UqR5gBaNl2Bn8ju7XaTtORm",
+        "number": "OYG04GJA-0004",
+        "status": "open",
+        "amount_due": 4900,
+        "amount_paid": 0,
+        "attempt_count": 3,
+        "next_payment_attempt": "2027-02-13 14:36 UTC",
+        "billing_reason": "subscription_cycle",
+        "lines": [
+          {
+            "description": "1 × EXP10 订阅演示 (at $49.00 / month)",
+            "amount": 4900,
+            "proration": null,
+            "period_start": "2027-02-08 05:29 UTC",
+            "period_end": "2027-03-08 05:29 UTC"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "clock_advance_retry_window_plus_7d",
+      "data": {
+        "frozen_time": 1802755797,
+        "at": "2027-02-16 05:29 UTC",
+        "status": "ready"
+      }
+    },
+    {
+      "stage": "sub_retry_plus_7d",
+      "data": {
+        "status": "past_due",
+        "current_period_start": "2027-02-08 05:29 UTC",
+        "current_period_end": "2027-03-08 05:29 UTC",
+        "trial_end": "2027-01-08 05:29 UTC",
+        "cancel_at": null,
+        "canceled_at": null,
+        "latest_invoice": "in_1UqR5gBaNl2Bn8ju7XaTtORm",
+        "price_amount": 4900
+      }
+    },
+    {
+      "stage": "invoice_retry_plus_7d",
+      "data": {
+        "id": "in_1UqR5gBaNl2Bn8ju7XaTtORm",
+        "number": "OYG04GJA-0004",
+        "status": "open",
+        "amount_due": 4900,
+        "amount_paid": 0,
+        "attempt_count": 5,
+        "next_payment_attempt": "2027-02-17 01:34 UTC",
+        "billing_reason": "subscription_cycle",
+        "lines": [
+          {
+            "description": "1 × EXP10 订阅演示 (at $49.00 / month)",
+            "amount": 4900,
+            "proration": null,
+            "period_start": "2027-02-08 05:29 UTC",
+            "period_end": "2027-03-08 05:29 UTC"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "clock_advance_retry_window_plus_14d",
+      "data": {
+        "frozen_time": 1803360597,
+        "at": "2027-02-23 05:29 UTC",
+        "status": "ready"
+      }
+    },
+    {
+      "stage": "sub_retry_plus_14d",
+      "data": {
+        "status": "canceled",
+        "current_period_start": "2027-02-08 05:29 UTC",
+        "current_period_end": "2027-03-08 05:29 UTC",
+        "trial_end": "2027-01-08 05:29 UTC",
+        "cancel_at": null,
+        "canceled_at": "2027-02-22 06:38 UTC",
+        "latest_invoice": "in_1UqR5gBaNl2Bn8ju7XaTtORm",
+        "price_amount": 4900
+      }
+    },
+    {
+      "stage": "invoice_retry_plus_14d",
+      "data": {
+        "id": "in_1UqR5gBaNl2Bn8ju7XaTtORm",
+        "number": "OYG04GJA-0004",
+        "status": "open",
+        "amount_due": 4900,
+        "amount_paid": 0,
+        "attempt_count": 9,
+        "next_payment_attempt": null,
+        "billing_reason": "subscription_cycle",
+        "lines": [
+          {
+            "description": "1 × EXP10 订阅演示 (at $49.00 / month)",
+            "amount": 4900,
+            "proration": null,
+            "period_start": "2027-02-08 05:29 UTC",
+            "period_end": "2027-03-08 05:29 UTC"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "terminal_status_reached",
+      "data": {
+        "status": "canceled",
+        "at_simulated": "2027-02-23 05:29 UTC"
+      }
+    },
+    {
+      "stage": "clock_deleted",
+      "data": {
+        "http_status": 200,
+        "deleted": true
+      }
+    }
+  ],
+  "events_timeline": [
+    {
+      "created": "2026-12-25 05:29 UTC",
+      "type": "customer.updated",
+      "object_id": "cus_VsBRAt6T2RIOj1"
+    },
+    {
+      "created": "2026-12-25 05:29 UTC",
+      "type": "payment_method.attached",
+      "object_id": "pm_1UqR4lBaNl2Bn8ju49goi24F"
+    },
+    {
+      "created": "2026-12-25 05:29 UTC",
+      "type": "customer.created",
+      "object_id": "cus_VsBRAt6T2RIOj1"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "customer.subscription.updated",
+      "object_id": "sub_1UqR4nBaNl2Bn8juzKeElfUy"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.created",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.upcoming",
+      "object_id": null
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "customer.updated",
+      "object_id": "cus_VsBRAt6T2RIOj1"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "payment_method.attached",
+      "object_id": "pm_1UqR5CBaNl2Bn8juk4dpSIRV"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "customer.subscription.updated",
+      "object_id": "sub_1UqR4nBaNl2Bn8juzKeElfUy"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.payment_succeeded",
+      "object_id": "in_1UqR58BaNl2Bn8juJR3rZilO"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.paid",
+      "object_id": "in_1UqR58BaNl2Bn8juJR3rZilO"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.finalized",
+      "object_id": "in_1UqR58BaNl2Bn8juJR3rZilO"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.created",
+      "object_id": "in_1UqR58BaNl2Bn8juJR3rZilO"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoiceitem.created",
+      "object_id": "ii_1UqR58BaNl2Bn8juBNa2qfqb"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoiceitem.created",
+      "object_id": "ii_1UqR58BaNl2Bn8jutFlkZLD6"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "payment_intent.succeeded",
+      "object_id": "pi_3UqR58BaNl2Bn8ju02KxoG4x"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "charge.succeeded",
+      "object_id": "ch_3UqR58BaNl2Bn8ju05RV6h9a"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "payment_intent.created",
+      "object_id": "pi_3UqR58BaNl2Bn8ju02KxoG4x"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.payment_succeeded",
+      "object_id": "in_1UqR4tBaNl2Bn8juxkOfT53r"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.paid",
+      "object_id": "in_1UqR4tBaNl2Bn8juxkOfT53r"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.finalized",
+      "object_id": "in_1UqR4tBaNl2Bn8juxkOfT53r"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR4tBaNl2Bn8juxkOfT53r"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "payment_intent.created",
+      "object_id": "pi_3UqR4wBaNl2Bn8ju1nQVcTFQ"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "payment_intent.succeeded",
+      "object_id": "pi_3UqR4wBaNl2Bn8ju1nQVcTFQ"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "charge.succeeded",
+      "object_id": "ch_3UqR4wBaNl2Bn8ju1wk63Gxt"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "customer.subscription.updated",
+      "object_id": "sub_1UqR4nBaNl2Bn8juzKeElfUy"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.created",
+      "object_id": "in_1UqR4tBaNl2Bn8juxkOfT53r"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "customer.subscription.trial_will_end",
+      "object_id": "sub_1UqR4nBaNl2Bn8juzKeElfUy"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.upcoming",
+      "object_id": null
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "customer.subscription.created",
+      "object_id": "sub_1UqR4nBaNl2Bn8juzKeElfUy"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.payment_succeeded",
+      "object_id": "in_1UqR4nBaNl2Bn8junrutakig"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.paid",
+      "object_id": "in_1UqR4nBaNl2Bn8junrutakig"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.finalized",
+      "object_id": "in_1UqR4nBaNl2Bn8junrutakig"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "invoice.created",
+      "object_id": "in_1UqR4nBaNl2Bn8junrutakig"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "customer.updated",
+      "object_id": "cus_VsBRAt6T2RIOj1"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "setup_intent.succeeded",
+      "object_id": "seti_1UqR4oBaNl2Bn8juAsq9kwKF"
+    },
+    {
+      "created": "2026-12-25 05:30 UTC",
+      "type": "setup_intent.created",
+      "object_id": "seti_1UqR4oBaNl2Bn8juAsq9kwKF"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "customer.subscription.deleted",
+      "object_id": "sub_1UqR4nBaNl2Bn8juzKeElfUy"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju0p5bDFeU"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju0y7HUtbx"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju01qStNSV"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju0G5ZaQSm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju0wkm8J5z"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju0vkgJDIT"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju0KAxryTa"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju0qQFi2Ak"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.payment_failed",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "customer.subscription.updated",
+      "object_id": "sub_1UqR4nBaNl2Bn8juzKeElfUy"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "customer.updated",
+      "object_id": "cus_VsBRAt6T2RIOj1"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.finalized",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "invoice.updated",
+      "object_id": "in_1UqR5gBaNl2Bn8ju7XaTtORm"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.created",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "payment_intent.payment_failed",
+      "object_id": "pi_3UqR5jBaNl2Bn8ju0TLVrveS"
+    },
+    {
+      "created": "2026-12-25 05:31 UTC",
+      "type": "charge.failed",
+      "object_id": "ch_3UqR5jBaNl2Bn8ju05v3srtr"
+    }
+  ],
+  "finished_at": "2026-12-25T05:32:01.301526+00:00"
+}

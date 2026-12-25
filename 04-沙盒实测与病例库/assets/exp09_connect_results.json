@@ -1,0 +1,1711 @@
+{
+  "experiment": "EXP-09",
+  "started_at": "2026-12-25T05:38:40.825914+00:00",
+  "steps": {
+    "create_seller_A": {
+      "http_status": 200,
+      "result": {
+        "id": "acct_1UqRDBBaNlta4JXe"
+      },
+      "capabilities": {
+        "card_payments": "pending",
+        "stripe_transfers": "active",
+        "requirements": [
+          "identity.individual.address.city",
+          "identity.individual.address.line1",
+          "identity.individual.address.postal_code",
+          "identity.individual.address.state",
+          "identity.individual.documents.primary_verification",
+          "identity.individual.id_numbers.us_ssn"
+        ]
+      }
+    },
+    "onboard_seller_A": {
+      "http_status": 200,
+      "result": {
+        "id": "acct_1UqRDBBaNlta4JXe"
+      }
+    },
+    "external_account_A": {
+      "http_status": 200,
+      "result": {
+        "id": "ba_1UqRDIBaNlta4JXe75RI0jOR",
+        "bank_name": "STRIPE TEST BANK"
+      }
+    },
+    "create_seller_B": {
+      "http_status": 200,
+      "result": {
+        "id": "acct_1UqRDWBaNlBJB6Z2"
+      },
+      "capabilities": {
+        "card_payments": "pending",
+        "stripe_transfers": "active",
+        "requirements": [
+          "identity.individual.address.city",
+          "identity.individual.address.line1",
+          "identity.individual.address.postal_code",
+          "identity.individual.address.state",
+          "identity.individual.documents.primary_verification",
+          "identity.individual.id_numbers.us_ssn"
+        ]
+      }
+    },
+    "onboard_seller_B": {
+      "http_status": 200,
+      "result": {
+        "id": "acct_1UqRDWBaNlBJB6Z2"
+      }
+    },
+    "external_account_B": {
+      "http_status": 200,
+      "result": {
+        "id": "ba_1UqRDeBaNlBJB6Z22WnSlu7p",
+        "bank_name": "STRIPE TEST BANK"
+      }
+    },
+    "destination_charge": {
+      "http_status": 200,
+      "result": {
+        "id": "pi_3UqRDsBaNl2Bn8ju1oAAUeKC",
+        "status": "succeeded",
+        "amount": 10000
+      },
+      "charge": {
+        "id": "ch_3UqRDsBaNl2Bn8ju1jKdhphU",
+        "amount": 10000,
+        "application_fee_amount": 1000,
+        "transfer": null,
+        "on_behalf_of": null,
+        "balance_transaction": null,
+        "status": "succeeded",
+        "disputed": false
+      },
+      "platform_txns": [],
+      "seller_a_txns": []
+    },
+    "destination_on_behalf_of_attempt": {
+      "http_status": 400,
+      "result": {
+        "error": {
+          "message": "Your account cannot currently make charges. To find out why charge creation is currently disabled, look for requirements which restrict the card_payments feature.",
+          "payment_intent": {
+            "id": "pi_3UqRDuBaNl2Bn8ju0ELnONsR",
+            "object": "payment_intent",
+            "allowed_payment_method_types": null,
+            "amount": 10000,
+            "amount_capturable": 0,
+            "amount_details": {
+              "tip": {}
+            },
+            "amount_received": 0,
+            "application": null,
+            "application_fee_amount": 1000,
+            "automatic_payment_methods": {
+              "allow_redirects": "never",
+              "enabled": true
+            },
+            "canceled_at": null,
+            "cancellation_reason": null,
+            "capture_method": "automatic_async",
+            "client_secret": "pi_3UqRDuBaNl2Bn8ju0ELnONsR_secret_5Ol2vnERN3DX7jSeYvL71O8qV",
+            "confirmation_method": "automatic",
+            "created": 1798177167,
+            "currency": "usd",
+            "customer": null,
+            "customer_account": null,
+            "description": "EXP-09 destination on_behalf_of attempt",
+            "excluded_payment_method_types": null,
+            "last_payment_error": {
+              "message": "Your account cannot currently make charges. To find out why charge creation is currently disabled, look for requirements which restrict the card_payments feature.",
+              "payment_method": {
+                "id": "pm_1UqRDuBaNl2Bn8juvC7XZWff",
+                "object": "payment_method",
+                "allow_redisplay": "unspecified",
+                "billing_details": {
+                  "address": {
+                    "city": null,
+                    "country": null,
+                    "line1": null,
+                    "line2": null,
+                    "postal_code": null,
+                    "state": null
+                  },
+                  "email": null,
+                  "name": null,
+                  "phone": null,
+                  "tax_id": null
+                },
+                "card": {
+                  "brand": "visa",
+                  "checks": {
+                    "address_line1_check": null,
+                    "address_postal_code_check": null,
+                    "cvc_check": "unchecked"
+                  },
+                  "country": "US",
+                  "display_brand": "visa",
+                  "exp_month": 12,
+                  "exp_year": 2027,
+                  "fingerprint": "8vLrYXERU54pvACC",
+                  "funding": "credit",
+                  "generated_from": null,
+                  "last4": "4242",
+                  "networks": {
+                    "available": [
+                      "visa"
+                    ],
+                    "preferred": null
+                  },
+                  "regulated_status": "unregulated",
+                  "three_d_secure_usage": {
+                    "supported": true
+                  },
+                  "wallet": null
+                },
+                "created": 1798177166,
+                "customer": null,
+                "customer_account": null,
+                "livemode": false,
+                "metadata": {},
+                "shared_payment_granted_token": null,
+                "type": "card"
+              },
+              "payment_method_type": "card",
+              "type": "invalid_request_error"
+            },
+            "latest_charge": null,
+            "livemode": false,
+            "managed_payments": {
+              "enabled": false
+            },
+            "metadata": {
+              "exp": "EXP-09",
+              "mode": "destination_on_behalf_of"
+            },
+            "next_action": null,
+            "on_behalf_of": "acct_1UqRDBBaNlta4JXe",
+            "payment_method": null,
+            "payment_method_configuration_details": {
+              "id": "pmc_1UqRDkBaNlta4JXe9h22tt0s",
+              "parent": "pmc_1UqR6PBaNl2Bn8ju2VVWeelt"
+            },
+            "payment_method_options": {
+              "card": {
+                "installments": null,
+                "mandate_options": null,
+                "network": null,
+                "request_three_d_secure": "automatic"
+              },
+              "link": {
+                "persistent_token": null
+              }
+            },
+            "payment_method_types": [
+              "card",
+              "link"
+            ],
+            "payment_record": null,
+            "processing": null,
+            "receipt_email": null,
+            "review": null,
+            "setup_future_usage": null,
+            "shared_payment_granted_token": null,
+            "shipping": null,
+            "source": null,
+            "statement_descriptor": null,
+            "statement_descriptor_suffix": null,
+            "status": "requires_payment_method",
+            "transfer_data": {
+              "destination": "acct_1UqRDBBaNlta4JXe"
+            },
+            "transfer_group": null
+          },
+          "payment_method": {
+            "id": "pm_1UqRDuBaNl2Bn8juvC7XZWff",
+            "object": "payment_method",
+            "allow_redisplay": "unspecified",
+            "billing_details": {
+              "address": {
+                "city": null,
+                "country": null,
+                "line1": null,
+                "line2": null,
+                "postal_code": null,
+                "state": null
+              },
+              "email": null,
+              "name": null,
+              "phone": null,
+              "tax_id": null
+            },
+            "card": {
+              "brand": "visa",
+              "checks": {
+                "address_line1_check": null,
+                "address_postal_code_check": null,
+                "cvc_check": "unchecked"
+              },
+              "country": "US",
+              "display_brand": "visa",
+              "exp_month": 12,
+              "exp_year": 2027,
+              "fingerprint": "8vLrYXERU54pvACC",
+              "funding": "credit",
+              "generated_from": null,
+              "last4": "4242",
+              "networks": {
+                "available": [
+                  "visa"
+                ],
+                "preferred": null
+              },
+              "regulated_status": "unregulated",
+              "three_d_secure_usage": {
+                "supported": true
+              },
+              "wallet": null
+            },
+            "created": 1798177166,
+            "customer": null,
+            "customer_account": null,
+            "livemode": false,
+            "metadata": {},
+            "shared_payment_granted_token": null,
+            "type": "card"
+          },
+          "request_log_url": "https://dashboard.stripe.com/acct_1UpmMvBaNl2Bn8ju/test/workbench/logs?object=req_3IpBww20cowd6l",
+          "type": "invalid_request_error"
+        }
+      }
+    },
+    "separate_charge": {
+      "http_status": 200,
+      "result": {
+        "id": "pi_3UqRDwBaNl2Bn8ju0A6E41Bi",
+        "status": "succeeded",
+        "amount": 10000
+      },
+      "charge": {
+        "id": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+        "amount": 10000,
+        "application_fee_amount": null,
+        "transfer": null,
+        "transfer_group": "exp09_sep_order_001",
+        "balance_transaction": null
+      },
+      "platform_txns": [
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju0iED7rGe",
+          "type": "transfer",
+          "amount": -3000,
+          "fee": 0,
+          "net": -3000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDwBaNl2Bn8ju0geCGnT0",
+          "description": "EXP-09 separate transfer to B",
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju0q0YH7o8",
+          "type": "transfer",
+          "amount": -6000,
+          "fee": 0,
+          "net": -6000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDwBaNl2Bn8ju0DVGUdnp",
+          "description": "EXP-09 separate transfer to A",
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju042lFryA",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+          "description": "EXP-09 separate charge",
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRDxBaNl2Bn8junE0BjXis",
+          "type": "application_fee",
+          "amount": 1000,
+          "fee": 0,
+          "net": 1000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "fee_1UqRDvBaNlta4JXe37fjwtmo",
+          "description": "Application fee from application eden 沙盒 for seller-a@example.com (acct_1UqRDBBaNlta4JXe)",
+          "reporting_category": "platform_earning"
+        },
+        {
+          "id": "txn_3UqRDsBaNl2Bn8ju1XqwhDWO",
+          "type": "transfer",
+          "amount": -10000,
+          "fee": 0,
+          "net": -10000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+          "description": null,
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDsBaNl2Bn8ju11PpOEJX",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRDsBaNl2Bn8ju1jKdhphU",
+          "description": "EXP-09 destination charge",
+          "reporting_category": "charge"
+        }
+      ],
+      "seller_a_txns": [
+        {
+          "id": "txn_1UqRDxBaNlta4JXeycGT412B",
+          "type": "payment",
+          "amount": 6000,
+          "fee": 0,
+          "net": 6000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRDxBaNlta4JXeVNuJeTCi",
+          "description": null,
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRDvBaNlta4JXeqHHzs9Fq",
+          "type": "payment",
+          "amount": 10000,
+          "fee": 1000,
+          "net": 9000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRDvBaNlta4JXe2p5ddhFf",
+          "description": null,
+          "reporting_category": "charge"
+        }
+      ],
+      "seller_b_txns": [
+        {
+          "id": "txn_1UqRDzBaNlBJB6Z2q8F8dhxR",
+          "type": "payment",
+          "amount": 3000,
+          "fee": 0,
+          "net": 3000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRDyBaNlBJB6Z2MCVaxJbT",
+          "description": null,
+          "reporting_category": "charge"
+        }
+      ]
+    },
+    "separate_transfer_A": {
+      "http_status": 200,
+      "result": {
+        "id": "tr_3UqRDwBaNl2Bn8ju0DVGUdnp",
+        "amount": 6000,
+        "destination": "acct_1UqRDBBaNlta4JXe",
+        "destination_payment": "py_1UqRDxBaNlta4JXeVNuJeTCi",
+        "source_transaction": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+        "transfer_group": "exp09_sep_order_001"
+      }
+    },
+    "separate_transfer_B": {
+      "http_status": 200,
+      "result": {
+        "id": "tr_3UqRDwBaNl2Bn8ju0geCGnT0",
+        "amount": 3000,
+        "destination": "acct_1UqRDWBaNlBJB6Z2",
+        "destination_payment": "py_1UqRDyBaNlBJB6Z2MCVaxJbT",
+        "source_transaction": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+        "transfer_group": "exp09_sep_order_001"
+      }
+    },
+    "destination_dispute_charge": {
+      "http_status": 200,
+      "result": {
+        "id": "pi_3UqRE1BaNl2Bn8ju15oKNqZo",
+        "status": "succeeded"
+      },
+      "charge": {
+        "id": "ch_3UqRE1BaNl2Bn8ju157coqDQ",
+        "amount": 10000,
+        "disputed": true,
+        "transfer": "tr_3UqRE1BaNl2Bn8ju1DRViXjr",
+        "application_fee_amount": 1000,
+        "on_behalf_of": null
+      },
+      "disputes": [
+        {
+          "id": "du_1UqRE2BaNl2Bn8juUgtG3xPp",
+          "amount": 10000,
+          "currency": "usd",
+          "reason": "fraudulent",
+          "status": "needs_response",
+          "charge": "ch_3UqRE1BaNl2Bn8ju157coqDQ",
+          "balance_transactions": [
+            {
+              "id": "txn_1UqRE2BaNl2Bn8ju8aex3Eiu",
+              "object": "balance_transaction",
+              "amount": -10000,
+              "available_on": 1798177174,
+              "balance_type": "payments",
+              "created": 1798177174,
+              "currency": "usd",
+              "description": "Chargeback withdrawal for ch_3UqRE1BaNl2Bn8ju157coqDQ",
+              "exchange_rate": null,
+              "fee": 1500,
+              "fee_details": [
+                {
+                  "amount": 1500,
+                  "application": null,
+                  "currency": "usd",
+                  "description": "Dispute fee",
+                  "type": "stripe_fee"
+                }
+              ],
+              "net": -11500,
+              "reporting_category": "dispute",
+              "source": "du_1UqRE2BaNl2Bn8juUgtG3xPp",
+              "status": "available",
+              "type": "adjustment"
+            }
+          ]
+        }
+      ],
+      "platform_txns": [
+        {
+          "id": "txn_3UqRE1BaNl2Bn8ju1dO8gOCP",
+          "type": "transfer",
+          "amount": -10000,
+          "fee": 0,
+          "net": -10000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRE1BaNl2Bn8ju1DRViXjr",
+          "description": null,
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_1UqRE2BaNl2Bn8ju8aex3Eiu",
+          "type": "adjustment",
+          "amount": -10000,
+          "fee": 1500,
+          "net": -11500,
+          "currency": "usd",
+          "status": "available",
+          "available_on": 1798177174,
+          "source": "du_1UqRE2BaNl2Bn8juUgtG3xPp",
+          "description": "Chargeback withdrawal for ch_3UqRE1BaNl2Bn8ju157coqDQ",
+          "reporting_category": "dispute"
+        },
+        {
+          "id": "txn_3UqRE1BaNl2Bn8ju1R8DEYW2",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRE1BaNl2Bn8ju157coqDQ",
+          "description": "EXP-09 destination dispute",
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju0iED7rGe",
+          "type": "transfer",
+          "amount": -3000,
+          "fee": 0,
+          "net": -3000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDwBaNl2Bn8ju0geCGnT0",
+          "description": "EXP-09 separate transfer to B",
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju0q0YH7o8",
+          "type": "transfer",
+          "amount": -6000,
+          "fee": 0,
+          "net": -6000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDwBaNl2Bn8ju0DVGUdnp",
+          "description": "EXP-09 separate transfer to A",
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju042lFryA",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+          "description": "EXP-09 separate charge",
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRDxBaNl2Bn8junE0BjXis",
+          "type": "application_fee",
+          "amount": 1000,
+          "fee": 0,
+          "net": 1000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "fee_1UqRDvBaNlta4JXe37fjwtmo",
+          "description": "Application fee from application eden 沙盒 for seller-a@example.com (acct_1UqRDBBaNlta4JXe)",
+          "reporting_category": "platform_earning"
+        },
+        {
+          "id": "txn_3UqRDsBaNl2Bn8ju1XqwhDWO",
+          "type": "transfer",
+          "amount": -10000,
+          "fee": 0,
+          "net": -10000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+          "description": null,
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDsBaNl2Bn8ju11PpOEJX",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRDsBaNl2Bn8ju1jKdhphU",
+          "description": "EXP-09 destination charge",
+          "reporting_category": "charge"
+        }
+      ],
+      "seller_a_txns": [
+        {
+          "id": "txn_1UqRE5BaNlta4JXeYmwMaw1c",
+          "type": "payment",
+          "amount": 10000,
+          "fee": 1000,
+          "net": 9000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRE5BaNlta4JXeezgv66FV",
+          "description": null,
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRDxBaNlta4JXeycGT412B",
+          "type": "payment",
+          "amount": 6000,
+          "fee": 0,
+          "net": 6000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRDxBaNlta4JXeVNuJeTCi",
+          "description": null,
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRDvBaNlta4JXeqHHzs9Fq",
+          "type": "payment",
+          "amount": 10000,
+          "fee": 1000,
+          "net": 9000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRDvBaNlta4JXe2p5ddhFf",
+          "description": null,
+          "reporting_category": "charge"
+        }
+      ]
+    },
+    "separate_dispute_charge": {
+      "http_status": 200,
+      "result": {
+        "id": "pi_3UqRE8BaNl2Bn8ju1T3ewyIU",
+        "status": "succeeded"
+      },
+      "charge": {
+        "id": "ch_3UqRE8BaNl2Bn8ju1LaCQEw2",
+        "amount": 10000,
+        "disputed": true,
+        "transfer_group": "exp09_sep_order_002"
+      },
+      "disputes": [
+        {
+          "id": "du_1UqRE9BaNl2Bn8juuNUDNTW9",
+          "amount": 10000,
+          "reason": "fraudulent",
+          "status": "needs_response",
+          "charge": "ch_3UqRE8BaNl2Bn8ju1LaCQEw2"
+        }
+      ],
+      "platform_txns": [
+        {
+          "id": "txn_3UqRE8BaNl2Bn8ju1IlpQ5n0",
+          "type": "transfer",
+          "amount": -9000,
+          "fee": 0,
+          "net": -9000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRE8BaNl2Bn8ju1IzWS9Eb",
+          "description": "EXP-09 separate transfer after dispute",
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_1UqRE9BaNl2Bn8jutwgj2mr9",
+          "type": "adjustment",
+          "amount": -10000,
+          "fee": 1500,
+          "net": -11500,
+          "currency": "usd",
+          "status": "available",
+          "available_on": 1798177181,
+          "source": "du_1UqRE9BaNl2Bn8juuNUDNTW9",
+          "description": "Chargeback withdrawal for ch_3UqRE8BaNl2Bn8ju1LaCQEw2",
+          "reporting_category": "dispute"
+        },
+        {
+          "id": "txn_3UqRE8BaNl2Bn8ju1u67WJRJ",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRE8BaNl2Bn8ju1LaCQEw2",
+          "description": "EXP-09 separate dispute",
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRE8BaNl2Bn8juGzlcYDSq",
+          "type": "application_fee",
+          "amount": 1000,
+          "fee": 0,
+          "net": 1000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "fee_1UqRE5BaNlta4JXe4Mb8R419",
+          "description": "Application fee from application eden 沙盒 for seller-a@example.com (acct_1UqRDBBaNlta4JXe)",
+          "reporting_category": "platform_earning"
+        },
+        {
+          "id": "txn_3UqRE1BaNl2Bn8ju1dO8gOCP",
+          "type": "transfer",
+          "amount": -10000,
+          "fee": 0,
+          "net": -10000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRE1BaNl2Bn8ju1DRViXjr",
+          "description": null,
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_1UqRE2BaNl2Bn8ju8aex3Eiu",
+          "type": "adjustment",
+          "amount": -10000,
+          "fee": 1500,
+          "net": -11500,
+          "currency": "usd",
+          "status": "available",
+          "available_on": 1798177174,
+          "source": "du_1UqRE2BaNl2Bn8juUgtG3xPp",
+          "description": "Chargeback withdrawal for ch_3UqRE1BaNl2Bn8ju157coqDQ",
+          "reporting_category": "dispute"
+        },
+        {
+          "id": "txn_3UqRE1BaNl2Bn8ju1R8DEYW2",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRE1BaNl2Bn8ju157coqDQ",
+          "description": "EXP-09 destination dispute",
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju0iED7rGe",
+          "type": "transfer",
+          "amount": -3000,
+          "fee": 0,
+          "net": -3000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDwBaNl2Bn8ju0geCGnT0",
+          "description": "EXP-09 separate transfer to B",
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju0q0YH7o8",
+          "type": "transfer",
+          "amount": -6000,
+          "fee": 0,
+          "net": -6000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDwBaNl2Bn8ju0DVGUdnp",
+          "description": "EXP-09 separate transfer to A",
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDwBaNl2Bn8ju042lFryA",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+          "description": "EXP-09 separate charge",
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRDxBaNl2Bn8junE0BjXis",
+          "type": "application_fee",
+          "amount": 1000,
+          "fee": 0,
+          "net": 1000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "fee_1UqRDvBaNlta4JXe37fjwtmo",
+          "description": "Application fee from application eden 沙盒 for seller-a@example.com (acct_1UqRDBBaNlta4JXe)",
+          "reporting_category": "platform_earning"
+        },
+        {
+          "id": "txn_3UqRDsBaNl2Bn8ju1XqwhDWO",
+          "type": "transfer",
+          "amount": -10000,
+          "fee": 0,
+          "net": -10000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+          "description": null,
+          "reporting_category": "transfer"
+        },
+        {
+          "id": "txn_3UqRDsBaNl2Bn8ju11PpOEJX",
+          "type": "charge",
+          "amount": 10000,
+          "fee": 320,
+          "net": 9680,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "ch_3UqRDsBaNl2Bn8ju1jKdhphU",
+          "description": "EXP-09 destination charge",
+          "reporting_category": "charge"
+        }
+      ],
+      "seller_a_txns": [
+        {
+          "id": "txn_1UqREDBaNlta4JXe2sFfnb87",
+          "type": "payment",
+          "amount": 9000,
+          "fee": 0,
+          "net": 9000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqREDBaNlta4JXe5dEKY9tQ",
+          "description": null,
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRE5BaNlta4JXeYmwMaw1c",
+          "type": "payment",
+          "amount": 10000,
+          "fee": 1000,
+          "net": 9000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRE5BaNlta4JXeezgv66FV",
+          "description": null,
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRDxBaNlta4JXeycGT412B",
+          "type": "payment",
+          "amount": 6000,
+          "fee": 0,
+          "net": 6000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRDxBaNlta4JXeVNuJeTCi",
+          "description": null,
+          "reporting_category": "charge"
+        },
+        {
+          "id": "txn_1UqRDvBaNlta4JXeqHHzs9Fq",
+          "type": "payment",
+          "amount": 10000,
+          "fee": 1000,
+          "net": 9000,
+          "currency": "usd",
+          "status": "pending",
+          "available_on": 1798761600,
+          "source": "py_1UqRDvBaNlta4JXe2p5ddhFf",
+          "description": null,
+          "reporting_category": "charge"
+        }
+      ]
+    },
+    "separate_transfer_after_dispute": {
+      "http_status": 200,
+      "result": {
+        "id": "tr_3UqRE8BaNl2Bn8ju1IzWS9Eb",
+        "amount": 9000,
+        "destination": "acct_1UqRDBBaNlta4JXe"
+      }
+    },
+    "final_balance_platform": {
+      "available": [
+        {
+          "amount": -52120,
+          "currency": "usd",
+          "source_types": {
+            "card": -52120
+          }
+        }
+      ],
+      "pending": [
+        {
+          "amount": 76304,
+          "currency": "usd",
+          "source_types": {
+            "card": 76304
+          }
+        }
+      ]
+    },
+    "final_balance_seller_a": {
+      "available": [
+        {
+          "amount": 0,
+          "currency": "usd",
+          "source_types": {
+            "card": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "amount": 33000,
+          "currency": "usd",
+          "source_types": {
+            "card": 33000
+          }
+        }
+      ]
+    },
+    "final_balance_seller_b": {
+      "available": [
+        {
+          "amount": 0,
+          "currency": "usd",
+          "source_types": {
+            "card": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "amount": 3000,
+          "currency": "usd",
+          "source_types": {
+            "card": 3000
+          }
+        }
+      ]
+    }
+  },
+  "finished_at": "2026-12-25T05:39:49.679309+00:00",
+  "posthoc": {
+    "destination_charge_refetch": {
+      "id": "ch_3UqRDsBaNl2Bn8ju1jKdhphU",
+      "amount": 10000,
+      "application_fee_amount": 1000,
+      "transfer": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+      "application_fee": "fee_1UqRDvBaNlta4JXe37fjwtmo",
+      "balance_transaction": "txn_3UqRDsBaNl2Bn8ju11PpOEJX",
+      "status": "succeeded"
+    },
+    "destination_transfer": {
+      "id": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+      "amount": 10000,
+      "currency": "usd",
+      "destination": "acct_1UqRDBBaNlta4JXe",
+      "destination_payment": "py_1UqRDvBaNlta4JXe2p5ddhFf",
+      "source_transaction": "ch_3UqRDsBaNl2Bn8ju1jKdhphU",
+      "reversed": false,
+      "amount_reversed": 0
+    },
+    "application_fee": {
+      "id": "fee_1UqRDvBaNlta4JXe37fjwtmo",
+      "amount": 1000,
+      "currency": "usd",
+      "account": "acct_1UqRDBBaNlta4JXe",
+      "charge": "py_1UqRDvBaNlta4JXe2p5ddhFf",
+      "refunded": false,
+      "amount_refunded": 0
+    },
+    "all_transfers": [
+      {
+        "id": "tr_3UqRE8BaNl2Bn8ju1IzWS9Eb",
+        "amount": 9000,
+        "destination": "acct_1UqRDBBaNlta4JXe",
+        "source_transaction": "ch_3UqRE8BaNl2Bn8ju1LaCQEw2",
+        "transfer_group": "exp09_sep_order_002",
+        "description": "EXP-09 separate transfer after dispute",
+        "reversed": false,
+        "amount_reversed": 0
+      },
+      {
+        "id": "tr_3UqRE1BaNl2Bn8ju1DRViXjr",
+        "amount": 10000,
+        "destination": "acct_1UqRDBBaNlta4JXe",
+        "source_transaction": "ch_3UqRE1BaNl2Bn8ju157coqDQ",
+        "transfer_group": "group_pi_3UqRE1BaNl2Bn8ju15oKNqZo",
+        "description": null,
+        "reversed": false,
+        "amount_reversed": 0
+      },
+      {
+        "id": "tr_3UqRDwBaNl2Bn8ju0geCGnT0",
+        "amount": 3000,
+        "destination": "acct_1UqRDWBaNlBJB6Z2",
+        "source_transaction": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+        "transfer_group": "exp09_sep_order_001",
+        "description": "EXP-09 separate transfer to B",
+        "reversed": false,
+        "amount_reversed": 0
+      },
+      {
+        "id": "tr_3UqRDwBaNl2Bn8ju0DVGUdnp",
+        "amount": 6000,
+        "destination": "acct_1UqRDBBaNlta4JXe",
+        "source_transaction": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+        "transfer_group": "exp09_sep_order_001",
+        "description": "EXP-09 separate transfer to A",
+        "reversed": false,
+        "amount_reversed": 0
+      },
+      {
+        "id": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+        "amount": 10000,
+        "destination": "acct_1UqRDBBaNlta4JXe",
+        "source_transaction": "ch_3UqRDsBaNl2Bn8ju1jKdhphU",
+        "transfer_group": "group_pi_3UqRDsBaNl2Bn8ju1oAAUeKC",
+        "description": null,
+        "reversed": false,
+        "amount_reversed": 0
+      },
+      {
+        "id": "tr_3UqRCkBaNl2Bn8ju0Ma6ODMV",
+        "amount": 9000,
+        "destination": "acct_1UqRBxBaNlvAvdhO",
+        "source_transaction": "ch_3UqRCkBaNl2Bn8ju03PBOPrC",
+        "transfer_group": "exp09_sep_order_002",
+        "description": "EXP-09 separate transfer after dispute",
+        "reversed": false,
+        "amount_reversed": 0
+      },
+      {
+        "id": "tr_3UqRCeBaNl2Bn8ju1Aqevhc8",
+        "amount": 3000,
+        "destination": "acct_1UqRCIBaNlUXUiKp",
+        "source_transaction": "ch_3UqRCeBaNl2Bn8ju1BWBiv1n",
+        "transfer_group": "exp09_sep_order_001",
+        "description": "EXP-09 separate transfer to B",
+        "reversed": false,
+        "amount_reversed": 0
+      },
+      {
+        "id": "tr_3UqRCeBaNl2Bn8ju1l5ybHd8",
+        "amount": 6000,
+        "destination": "acct_1UqRBxBaNlvAvdhO",
+        "source_transaction": "ch_3UqRCeBaNl2Bn8ju1BWBiv1n",
+        "transfer_group": "exp09_sep_order_001",
+        "description": "EXP-09 separate transfer to A",
+        "reversed": false,
+        "amount_reversed": 0
+      },
+      {
+        "id": "tr_3UqR5gBaNl2Bn8ju0x2xzvSb",
+        "amount": 10000,
+        "destination": "acct_1UqR5VBaNllCUnCg",
+        "source_transaction": "ch_3UqR5gBaNl2Bn8ju0C5FeQCE",
+        "transfer_group": "group_pi_3UqR5gBaNl2Bn8ju0NInj0b5",
+        "description": null,
+        "reversed": false,
+        "amount_reversed": 0
+      }
+    ],
+    "transfer_reversal": {
+      "http_status": 200,
+      "result": {
+        "id": "trr_1UqREqBaNl2Bn8jui24ZFrjG",
+        "amount": 9000,
+        "currency": "usd",
+        "transfer": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+        "balance_transaction": "txn_1UqREqBaNl2Bn8juFFXBvdId"
+      }
+    },
+    "ledger_platform": [
+      {
+        "id": "txn_1UqREqBaNl2Bn8juFFXBvdId",
+        "type": "transfer_refund",
+        "amount": 9000,
+        "fee": 0,
+        "net": 9000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+        "description": "REFUND FOR TRANSFER",
+        "reporting_category": "transfer_reversal"
+      },
+      {
+        "id": "txn_3UqRE8BaNl2Bn8ju1IlpQ5n0",
+        "type": "transfer",
+        "amount": -9000,
+        "fee": 0,
+        "net": -9000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRE8BaNl2Bn8ju1IzWS9Eb",
+        "description": "EXP-09 separate transfer after dispute",
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_1UqRE9BaNl2Bn8jutwgj2mr9",
+        "type": "adjustment",
+        "amount": -10000,
+        "fee": 1500,
+        "net": -11500,
+        "currency": "usd",
+        "status": "available",
+        "source": "du_1UqRE9BaNl2Bn8juuNUDNTW9",
+        "description": "Chargeback withdrawal for ch_3UqRE8BaNl2Bn8ju1LaCQEw2",
+        "reporting_category": "dispute"
+      },
+      {
+        "id": "txn_3UqRE8BaNl2Bn8ju1u67WJRJ",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3UqRE8BaNl2Bn8ju1LaCQEw2",
+        "description": "EXP-09 separate dispute",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_1UqRE8BaNl2Bn8juGzlcYDSq",
+        "type": "application_fee",
+        "amount": 1000,
+        "fee": 0,
+        "net": 1000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "fee_1UqRE5BaNlta4JXe4Mb8R419",
+        "description": "Application fee from application eden 沙盒 for seller-a@example.com (acct_1UqRDBBaNlta4JXe)",
+        "reporting_category": "platform_earning"
+      },
+      {
+        "id": "txn_3UqRE1BaNl2Bn8ju1dO8gOCP",
+        "type": "transfer",
+        "amount": -10000,
+        "fee": 0,
+        "net": -10000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRE1BaNl2Bn8ju1DRViXjr",
+        "description": null,
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_1UqRE2BaNl2Bn8ju8aex3Eiu",
+        "type": "adjustment",
+        "amount": -10000,
+        "fee": 1500,
+        "net": -11500,
+        "currency": "usd",
+        "status": "available",
+        "source": "du_1UqRE2BaNl2Bn8juUgtG3xPp",
+        "description": "Chargeback withdrawal for ch_3UqRE1BaNl2Bn8ju157coqDQ",
+        "reporting_category": "dispute"
+      },
+      {
+        "id": "txn_3UqRE1BaNl2Bn8ju1R8DEYW2",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3UqRE1BaNl2Bn8ju157coqDQ",
+        "description": "EXP-09 destination dispute",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3UqRDwBaNl2Bn8ju0iED7rGe",
+        "type": "transfer",
+        "amount": -3000,
+        "fee": 0,
+        "net": -3000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRDwBaNl2Bn8ju0geCGnT0",
+        "description": "EXP-09 separate transfer to B",
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_3UqRDwBaNl2Bn8ju0q0YH7o8",
+        "type": "transfer",
+        "amount": -6000,
+        "fee": 0,
+        "net": -6000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRDwBaNl2Bn8ju0DVGUdnp",
+        "description": "EXP-09 separate transfer to A",
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_3UqRDwBaNl2Bn8ju042lFryA",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3UqRDwBaNl2Bn8ju077Uqosg",
+        "description": "EXP-09 separate charge",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_1UqRDxBaNl2Bn8junE0BjXis",
+        "type": "application_fee",
+        "amount": 1000,
+        "fee": 0,
+        "net": 1000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "fee_1UqRDvBaNlta4JXe37fjwtmo",
+        "description": "Application fee from application eden 沙盒 for seller-a@example.com (acct_1UqRDBBaNlta4JXe)",
+        "reporting_category": "platform_earning"
+      },
+      {
+        "id": "txn_3UqRDsBaNl2Bn8ju1XqwhDWO",
+        "type": "transfer",
+        "amount": -10000,
+        "fee": 0,
+        "net": -10000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRDsBaNl2Bn8ju1sUvNFRW",
+        "description": null,
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_3UqRDsBaNl2Bn8ju11PpOEJX",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3UqRDsBaNl2Bn8ju1jKdhphU",
+        "description": "EXP-09 destination charge",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3UqRCkBaNl2Bn8ju0EcDByEw",
+        "type": "transfer",
+        "amount": -9000,
+        "fee": 0,
+        "net": -9000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRCkBaNl2Bn8ju0Ma6ODMV",
+        "description": "EXP-09 separate transfer after dispute",
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_1UqRClBaNl2Bn8juk1wtugKX",
+        "type": "adjustment",
+        "amount": -10000,
+        "fee": 1500,
+        "net": -11500,
+        "currency": "usd",
+        "status": "available",
+        "source": "du_1UqRClBaNl2Bn8judEhamJZd",
+        "description": "Chargeback withdrawal for ch_3UqRCkBaNl2Bn8ju03PBOPrC",
+        "reporting_category": "dispute"
+      },
+      {
+        "id": "txn_3UqRCkBaNl2Bn8ju040Bbhia",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3UqRCkBaNl2Bn8ju03PBOPrC",
+        "description": "EXP-09 separate dispute",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3UqRCeBaNl2Bn8ju1VoXWcTT",
+        "type": "transfer",
+        "amount": -3000,
+        "fee": 0,
+        "net": -3000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRCeBaNl2Bn8ju1Aqevhc8",
+        "description": "EXP-09 separate transfer to B",
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_3UqRCeBaNl2Bn8ju1gYd39vT",
+        "type": "transfer",
+        "amount": -6000,
+        "fee": 0,
+        "net": -6000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "tr_3UqRCeBaNl2Bn8ju1l5ybHd8",
+        "description": "EXP-09 separate transfer to A",
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_3UqRCeBaNl2Bn8ju1mIjmdzG",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3UqRCeBaNl2Bn8ju1BWBiv1n",
+        "description": "EXP-09 separate charge",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_1UqR5nBaNl2Bn8juaRsxLS6Y",
+        "type": "application_fee",
+        "amount": 300,
+        "fee": 0,
+        "net": 300,
+        "currency": "usd",
+        "status": "available",
+        "source": "fee_1UqR5kBaNllCUnCgMutdFsfx",
+        "description": "Application fee from application eden 沙盒 for testaccount@example.com (acct_1UqR5VBaNllCUnCg)",
+        "reporting_category": "platform_earning"
+      },
+      {
+        "id": "txn_1UqR5mBaNl2Bn8juN3IiIVIv",
+        "type": "application_fee",
+        "amount": 300,
+        "fee": 0,
+        "net": 300,
+        "currency": "usd",
+        "status": "available",
+        "source": "fee_1UqR5jBaNlrSvuyErJgYTK5y",
+        "description": "Application fee from application eden 沙盒 for testaccount@example.com (acct_1UqR5VBaNlrSvuyE)",
+        "reporting_category": "platform_earning"
+      },
+      {
+        "id": "txn_3UqR5gBaNl2Bn8ju0z7f7n4W",
+        "type": "transfer",
+        "amount": -10000,
+        "fee": 0,
+        "net": -10000,
+        "currency": "usd",
+        "status": "available",
+        "source": "tr_3UqR5gBaNl2Bn8ju0x2xzvSb",
+        "description": null,
+        "reporting_category": "transfer"
+      },
+      {
+        "id": "txn_3UqR5gBaNl2Bn8ju0Qq8ZANx",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "available",
+        "source": "ch_3UqR5gBaNl2Bn8ju0C5FeQCE",
+        "description": "Test payment from a customer to your platform, with funds transferred to your connected account. Automatically created to demonstrate your marketplace’s payment flow.",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3UqR58BaNl2Bn8ju0imqRG9G",
+        "type": "charge",
+        "amount": 1935,
+        "fee": 86,
+        "net": 1849,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3UqR58BaNl2Bn8ju05RV6h9a",
+        "description": "Subscription update",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3UqR4wBaNl2Bn8ju1msJcjwG",
+        "type": "charge",
+        "amount": 1900,
+        "fee": 85,
+        "net": 1815,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3UqR4wBaNl2Bn8ju1wk63Gxt",
+        "description": "Subscription update",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_1Uq7liBaNl2Bn8juJZVQEhC3",
+        "type": "adjustment",
+        "amount": -4900,
+        "fee": 1500,
+        "net": -6400,
+        "currency": "usd",
+        "status": "available",
+        "source": "du_1Uq7liBaNl2Bn8juWbD61bY0",
+        "description": "Chargeback withdrawal for ch_3Uq7lhBaNl2Bn8ju0Cyt1AaA",
+        "reporting_category": "dispute"
+      },
+      {
+        "id": "txn_3Uq7lhBaNl2Bn8ju08zCqcRl",
+        "type": "charge",
+        "amount": 4900,
+        "fee": 172,
+        "net": 4728,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq7lhBaNl2Bn8ju0Cyt1AaA",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq7cwBaNl2Bn8ju1Pgah8QA",
+        "type": "refund",
+        "amount": -4900,
+        "fee": 0,
+        "net": -4900,
+        "currency": "usd",
+        "status": "pending",
+        "source": "re_3Uq7cwBaNl2Bn8ju1SEKgXhC",
+        "description": "REFUND FOR CHARGE",
+        "reporting_category": "refund"
+      },
+      {
+        "id": "txn_3Uq7k4BaNl2Bn8ju1lOdtgoz",
+        "type": "charge",
+        "amount": 1900,
+        "fee": 95,
+        "net": 1805,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq7k4BaNl2Bn8ju1MYmya1T",
+        "description": "Subscription creation",
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq7cwBaNl2Bn8ju1DxdcbNs",
+        "type": "charge",
+        "amount": 4900,
+        "fee": 172,
+        "net": 4728,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq7cwBaNl2Bn8ju1VsMctpx",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq76IBaNl2Bn8ju1e7vswUL",
+        "type": "charge",
+        "amount": 12770,
+        "fee": 720,
+        "net": 12050,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq76IBaNl2Bn8ju1FshPpTe",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq76EBaNl2Bn8ju1aDUjhqm",
+        "type": "refund",
+        "amount": -1069,
+        "fee": 0,
+        "net": -1069,
+        "currency": "usd",
+        "status": "pending",
+        "source": "re_3Uq76EBaNl2Bn8ju1ZurQt5A",
+        "description": "REFUND FOR CHARGE",
+        "reporting_category": "refund"
+      },
+      {
+        "id": "txn_3Uq76EBaNl2Bn8ju1QjX69Xr",
+        "type": "charge",
+        "amount": 10687,
+        "fee": 607,
+        "net": 10080,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq76EBaNl2Bn8ju1GlILLls",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq76BBaNl2Bn8ju0YVMjtMQ",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq76BBaNl2Bn8ju0egVEF98",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq765BaNl2Bn8ju1aD4cLYl",
+        "type": "refund",
+        "amount": -2000,
+        "fee": 0,
+        "net": -2000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "re_3Uq765BaNl2Bn8ju1knBX8Dm",
+        "description": "REFUND FOR CHARGE",
+        "reporting_category": "refund"
+      },
+      {
+        "id": "txn_3Uq765BaNl2Bn8ju15JUPT89",
+        "type": "refund",
+        "amount": -3000,
+        "fee": 0,
+        "net": -3000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "re_3Uq765BaNl2Bn8ju18zotiHx",
+        "description": "REFUND FOR CHARGE",
+        "reporting_category": "refund"
+      },
+      {
+        "id": "txn_3Uq765BaNl2Bn8ju1Ty7XHZe",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq765BaNl2Bn8ju1llWEBxE",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_1Uq6xYBaNl2Bn8juKZjPS8Rg",
+        "type": "adjustment",
+        "amount": -10000,
+        "fee": 1500,
+        "net": -11500,
+        "currency": "usd",
+        "status": "available",
+        "source": "du_1Uq6xXBaNl2Bn8juQOQbA030",
+        "description": "Chargeback withdrawal for ch_3Uq6xXBaNl2Bn8ju1BAIXfkX",
+        "reporting_category": "dispute"
+      },
+      {
+        "id": "txn_3Uq6xXBaNl2Bn8ju1jTs9ngp",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq6xXBaNl2Bn8ju1BAIXfkX",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq6xFBaNl2Bn8ju0wgNIBJw",
+        "type": "refund",
+        "amount": -10000,
+        "fee": 0,
+        "net": -10000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "re_3Uq6xFBaNl2Bn8ju0SlnUCO3",
+        "description": "REFUND FOR CHARGE",
+        "reporting_category": "refund"
+      },
+      {
+        "id": "txn_3Uq6xOBaNl2Bn8ju0YlVdlwt",
+        "type": "charge",
+        "amount": 8000,
+        "fee": 262,
+        "net": 7738,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq6xOBaNl2Bn8ju0nZ3OVt7",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq6xFBaNl2Bn8ju0cDIJvuz",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq6xFBaNl2Bn8ju0wmVNQPM",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_3Uq6wIBaNl2Bn8ju0uZb2KcB",
+        "type": "charge",
+        "amount": 10000,
+        "fee": 320,
+        "net": 9680,
+        "currency": "usd",
+        "status": "pending",
+        "source": "ch_3Uq6wIBaNl2Bn8ju0x23qe6g",
+        "description": null,
+        "reporting_category": "charge"
+      }
+    ],
+    "ledger_seller_a": [
+      {
+        "id": "txn_1UqREqBaNlta4JXevhO8zINk",
+        "type": "payment_refund",
+        "amount": -9000,
+        "fee": 0,
+        "net": -9000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "pyr_1UqREqBaNlta4JXesD3TmqFU",
+        "description": "REFUND FOR PAYMENT",
+        "reporting_category": "refund"
+      },
+      {
+        "id": "txn_1UqREDBaNlta4JXe2sFfnb87",
+        "type": "payment",
+        "amount": 9000,
+        "fee": 0,
+        "net": 9000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "py_1UqREDBaNlta4JXe5dEKY9tQ",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_1UqRE5BaNlta4JXeYmwMaw1c",
+        "type": "payment",
+        "amount": 10000,
+        "fee": 1000,
+        "net": 9000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "py_1UqRE5BaNlta4JXeezgv66FV",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_1UqRDxBaNlta4JXeycGT412B",
+        "type": "payment",
+        "amount": 6000,
+        "fee": 0,
+        "net": 6000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "py_1UqRDxBaNlta4JXeVNuJeTCi",
+        "description": null,
+        "reporting_category": "charge"
+      },
+      {
+        "id": "txn_1UqRDvBaNlta4JXeqHHzs9Fq",
+        "type": "payment",
+        "amount": 10000,
+        "fee": 1000,
+        "net": 9000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "py_1UqRDvBaNlta4JXe2p5ddhFf",
+        "description": null,
+        "reporting_category": "charge"
+      }
+    ],
+    "ledger_seller_b": [
+      {
+        "id": "txn_1UqRDzBaNlBJB6Z2q8F8dhxR",
+        "type": "payment",
+        "amount": 3000,
+        "fee": 0,
+        "net": 3000,
+        "currency": "usd",
+        "status": "pending",
+        "source": "py_1UqRDyBaNlBJB6Z2MCVaxJbT",
+        "description": null,
+        "reporting_category": "charge"
+      }
+    ]
+  }
+}
