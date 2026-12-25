@@ -6,7 +6,7 @@
   <title>Stripe Playbook · 第一性原理深度专栏</title>
   <meta name="description" content="从第一性原理与真实沙盒实测出发的 Stripe 业务与技术全景手册" />
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css" />
-  <link rel="stylesheet" href="assets/site.css?v=5" />
+  <link rel="stylesheet" href="assets/site.css?v=6" />
 </head>
 <body class="loading">
   <div id="reading-progress" aria-hidden="true"></div>
@@ -28,6 +28,7 @@
   </header>
 
   <div id="app">正在加载专栏…</div>
+  <aside id="page-toc" class="empty" aria-label="本页目录"></aside>
   <div id="img-lightbox" role="dialog" aria-label="图片放大预览"><img alt="" /></div>
 
   <script>
@@ -52,6 +53,55 @@
       },
       plugins: [
         function playbookEnhancements(hook) {
+          var tocObserver = null;
+
+          hook.doneEach(function () {
+            if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
+            var tocEl = document.getElementById('page-toc');
+            if (!tocEl) return;
+
+            var headings = Array.prototype.slice.call(
+              document.querySelectorAll('.markdown-section h2, .markdown-section h3')
+            );
+            if (headings.length < 2) {
+              tocEl.innerHTML = '';
+              tocEl.classList.add('empty');
+              return;
+            }
+            tocEl.classList.remove('empty');
+            var html = '<div class="toc-heading">本页目录</div><ul class="toc-list">';
+            headings.forEach(function (h, i) {
+              if (!h.id) h.id = 'sec-' + i;
+              var cls = h.tagName === 'H3' ? 'toc-item toc-h3' : 'toc-item toc-h2';
+              html += '<li class="' + cls + '"><a href="#' + encodeURIComponent(h.id) + '" data-target="' + h.id + '"></a></li>';
+            });
+            html += '</ul>';
+            tocEl.innerHTML = html;
+
+            var tocLinks = Array.prototype.slice.call(tocEl.querySelectorAll('a'));
+            tocLinks.forEach(function (a, i) {
+              a.textContent = headings[i].textContent.replace(/#$/, '').trim();
+              a.addEventListener('click', function (e) {
+                e.preventDefault();
+                var target = document.getElementById(a.dataset.target);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+            });
+
+            if ('IntersectionObserver' in window) {
+              tocObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting) {
+                    var id = entry.target.id;
+                    tocLinks.forEach(function (a) {
+                      a.classList.toggle('active', a.dataset.target === id);
+                    });
+                  }
+                });
+              }, { rootMargin: '-68px 0px -70% 0px', threshold: 0 });
+              headings.forEach(function (h) { tocObserver.observe(h); });
+            }
+          });
           hook.doneEach(function () {
             var existing = document.querySelector('.playbook-pager');
             if (existing) existing.remove();
