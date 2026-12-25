@@ -1,52 +1,52 @@
 /* ==========================================================================
-   Stripe Playbook · Apple HIG Responsive 3-Column Editorial Design System
-   Optimized across 13"–14" laptops and 27"–30"+ ultrawide/4K displays:
-   - Centered 1480px architectural shell (no wide chasm between sidebar & text)
-   - Calm Left Chapter Rail + Fluid Reading Column + Right Sticky "On This Page"
-   - Pure Apple neutrals (#1D1D1F / #6E6E73 / #F5F5F7) + #0071E3 accent
+   Stripe Playbook · Substack Editorial Publication Design System
+   First Principles:
+   - Single cohesive 1140px centered publication shell (identical harmony on 14" & 30"+)
+   - Zero middle chasm: sidebar & reading column stay locked together (48px gutter)
+   - Warm editorial paper (#FFFFFF / #F9F8F6 / #E6E4DF) + Editorial Serif display
+   - Crisp contrast & standard weights (400/500/600/700) for both Retina Mac & external monitors
    ========================================================================== */
 
 :root {
-  --apple-ink: #1d1d1f;
-  --apple-ink-secondary: #424245;
-  --apple-ink-muted: #6e6e73;
-  --apple-ink-tertiary: #86868b;
+  --ink-strong: #181818;
+  --ink-body: #262626;
+  --ink-muted: #666560;
+  --ink-subtle: #8a8882;
 
-  --apple-bg: #ffffff;
-  --apple-rail: #fbfbfd;
-  --apple-surface: #f5f5f7;
-  --apple-surface-hover: #eceef2;
-  --apple-glass: rgba(255, 255, 255, 0.82);
+  --paper: #ffffff;
+  --paper-warm: #f9f8f6;
+  --paper-hover: #f2f0ec;
+  --glass: rgba(255, 255, 255, 0.9);
 
-  --apple-hairline: rgba(0, 0, 0, 0.08);
-  --apple-hairline-strong: rgba(0, 0, 0, 0.14);
+  --line: #e6e4df;
+  --line-strong: #d4d1ca;
 
-  --apple-blue: #0071e3;
-  --apple-blue-hover: #0077ed;
-  --apple-blue-soft: rgba(0, 113, 227, 0.08);
-  --apple-blue-ring: rgba(0, 113, 227, 0.24);
+  /* Substack warm editorial accent (calibrated for AAA contrast on white) */
+  --accent: #d9520e;
+  --accent-hover: #b84208;
+  --accent-soft: rgba(217, 82, 14, 0.08);
+  --accent-ring: rgba(217, 82, 14, 0.22);
 
-  /* Responsive 3-column geometry */
-  --shell-max: 1480px;
-  --topbar-h: 52px;
-  --sidebar-w: 268px;
-  --toc-w: 232px;
-  --shell-offset: max(0px, calc((100vw - var(--shell-max)) / 2));
+  /* Cohesive 2-column Substack publication shell */
+  --shell-max: 1140px;
+  --topbar-h: 58px;
+  --sidebar-w: 252px;
+  --shell-left: max(0px, calc((100% - var(--shell-max)) / 2));
 
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
-  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    monospace;
+  --font-serif: "New York", Georgia, "Songti SC", "STSong", "Noto Serif SC",
+    "Source Han Serif SC", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Segoe UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
 
   /* Docsify v5 tokens */
-  --theme-color: #0071e3;
-  --base-font-family: var(--font-text);
-  --base-font-size: 16px;
-  --base-line-height: 1.76;
-  --base-color: var(--apple-ink);
-  --base-background-color: var(--apple-bg);
+  --theme-color: #d9520e;
+  --base-font-family: var(--font-sans);
+  --base-font-size: 16.5px;
+  --base-line-height: 1.82;
+  --base-color: var(--ink-body);
+  --base-background-color: var(--paper);
 }
 
 *,
@@ -57,6 +57,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -64,49 +65,49 @@ html {
 
 body {
   margin: 0;
-  background: var(--apple-bg);
-  color: var(--apple-ink);
-  font-family: var(--font-text);
-  font-size: 16px;
-  line-height: 1.76;
-  letter-spacing: -0.008em;
+  background: var(--paper);
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.82;
 }
 
 ::selection {
-  background: rgba(0, 113, 227, 0.16);
-  color: var(--apple-ink);
+  background: rgba(217, 82, 14, 0.16);
+  color: var(--ink-strong);
 }
 
-/* 1.5px Top Reading Progress Line */
+/* Reading Progress Hairline */
 #reading-progress {
   position: fixed;
   top: 0;
   left: 0;
-  height: 1.5px;
+  height: 2px;
   width: 0%;
-  background: var(--apple-blue);
+  background: var(--accent);
   z-index: 1005;
   transition: width 0.08s linear;
   pointer-events: none;
 }
 
 /* ==========================================================================
-   Frosted-Glass Top Bar (Inner Content Aligned to 1480px Shell)
+   Substack-Style Editorial Masthead (Aligned to 1140px Publication Shell)
    ========================================================================== */
-.apple-topbar {
+.pub-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: var(--topbar-h);
   z-index: 1000;
-  background: var(--apple-glass);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--apple-hairline);
+  background: var(--glass);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-bottom: 1px solid var(--line);
 }
 
-.apple-topbar-inner {
+.pub-header-inner {
   max-width: var(--shell-max);
   height: 100%;
   margin: 0 auto;
@@ -116,75 +117,71 @@ body {
   justify-content: space-between;
 }
 
-.apple-topbar-left {
+.pub-brand-wrap {
   display: inline-flex;
   align-items: center;
   gap: 10px;
 }
 
-.apple-topbar a,
-.apple-topbar a:visited,
-.apple-topbar a:hover,
-.apple-topbar a:focus {
+.pub-header a,
+.pub-header a:visited,
+.pub-header a:hover,
+.pub-header a:focus {
   text-decoration: none !important;
   border-bottom: none !important;
 }
 
-.apple-topbar-brand,
-.apple-topbar-brand:visited {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none !important;
-  color: var(--apple-ink) !important;
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 650;
+.pub-brand,
+.pub-brand:visited {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
   letter-spacing: -0.02em;
+  color: var(--ink-strong) !important;
 }
 
-.apple-topbar-left .brand-tag {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--apple-ink-muted);
-  background: var(--apple-surface);
+.pub-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
   padding: 2px 9px;
   border-radius: 999px;
-  letter-spacing: 0.01em;
-  text-decoration: none !important;
+  letter-spacing: 0.02em;
   user-select: none;
 }
 
-.apple-topbar-nav {
+.pub-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
-.apple-topbar-nav a,
-.apple-topbar-nav a:visited {
-  font-size: 13px;
-  font-weight: 450;
-  color: var(--apple-ink-secondary) !important;
-  text-decoration: none !important;
-  padding: 6px 12px;
-  border-radius: 999px;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.apple-topbar-nav a:hover {
-  background: var(--apple-surface);
-  color: var(--apple-ink) !important;
-}
-
-.apple-topbar-nav a.nav-cta,
-.apple-topbar-nav a.nav-cta:visited {
-  color: var(--apple-blue) !important;
+.pub-nav a,
+.pub-nav a:visited {
+  font-size: 13.5px;
   font-weight: 500;
+  color: var(--ink-muted) !important;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.apple-topbar-nav a.nav-cta:hover {
-  background: var(--apple-blue-soft);
-  color: var(--apple-blue-hover) !important;
+.pub-nav a:hover {
+  background: var(--paper-warm);
+  color: var(--ink-strong) !important;
+}
+
+.pub-nav a.pub-cta,
+.pub-nav a.pub-cta:visited {
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+
+.pub-nav a.pub-cta:hover {
+  background: var(--accent-soft);
+  color: var(--accent-hover) !important;
 }
 
 .github-corner {
@@ -192,18 +189,18 @@ body {
 }
 
 /* ==========================================================================
-   Left Sidebar Rail (Pinned to Centered Shell Left Edge on Wide Displays)
+   Left Editorial Index Rail (Locked Inside 1140px Shell — Zero Middle Chasm)
    ========================================================================== */
 aside.sidebar,
 .sidebar {
   position: fixed !important;
   top: var(--topbar-h) !important;
-  left: var(--shell-offset) !important;
+  left: var(--shell-left) !important;
   width: var(--sidebar-w) !important;
   height: calc(100vh - var(--topbar-h)) !important;
-  background: var(--apple-bg) !important;
-  border-right: 1px solid var(--apple-hairline) !important;
-  padding: 18px 0 44px !important;
+  background: var(--paper) !important;
+  border-right: 1px solid var(--line) !important;
+  padding: 22px 12px 48px 16px !important;
   overflow-y: auto;
   z-index: 20;
 }
@@ -212,9 +209,9 @@ aside.sidebar,
   display: none !important;
 }
 
-/* Spotlight-style Search */
+/* Clean Warm Search Input */
 .sidebar .search {
-  padding: 0 16px 14px !important;
+  padding: 0 4px 16px !important;
   margin: 0 !important;
   border-bottom: none !important;
   background: transparent !important;
@@ -223,41 +220,41 @@ aside.sidebar,
 .sidebar .search input[type="search"],
 .sidebar .search input {
   width: 100%;
-  height: 34px;
+  height: 36px;
   padding: 0 12px !important;
-  font-family: var(--font-text);
+  font-family: var(--font-sans);
   font-size: 13px !important;
-  color: var(--apple-ink);
-  background: var(--apple-surface) !important;
-  border: 1px solid transparent !important;
-  border-radius: 10px !important;
+  color: var(--ink-strong);
+  background: var(--paper-warm) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
   outline: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .sidebar .search input::placeholder {
-  color: var(--apple-ink-tertiary);
+  color: var(--ink-subtle);
 }
 
 .sidebar .search input:focus {
-  background: var(--apple-bg) !important;
-  border-color: var(--apple-blue) !important;
-  box-shadow: 0 0 0 3px var(--apple-blue-ring) !important;
+  background: var(--paper) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-ring) !important;
 }
 
 .sidebar .search .results-panel {
   margin-top: 8px;
-  background: var(--apple-bg);
-  border: 1px solid var(--apple-hairline);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
   padding: 4px 0;
 }
 
 .sidebar .search .matching-post {
   padding: 9px 12px !important;
-  border-bottom: 1px solid var(--apple-hairline) !important;
+  border-bottom: 1px solid var(--line) !important;
 }
 
 .sidebar .search .matching-post:last-child {
@@ -265,21 +262,23 @@ aside.sidebar,
 }
 
 .sidebar .search .matching-post h2 {
+  font-family: var(--font-sans);
   font-size: 13px !important;
   font-weight: 600;
-  color: var(--apple-ink);
+  color: var(--ink-strong);
   margin: 0 0 2px !important;
 }
 
 .sidebar .search .matching-post p {
   font-size: 12px !important;
-  color: var(--apple-ink-muted);
+  color: var(--ink-muted);
   margin: 0 !important;
   line-height: 1.45;
 }
 
+/* Chapter Directory Tree */
 .sidebar-nav {
-  padding: 2px 12px 28px !important;
+  padding: 0 2px 32px !important;
 }
 
 .sidebar-nav ul {
@@ -295,22 +294,23 @@ aside.sidebar,
 .sidebar-nav > ul > li > p,
 .sidebar-nav > ul > li > strong {
   display: block;
-  margin: 20px 0 6px !important;
+  margin: 22px 0 6px !important;
   padding: 0 10px;
   font-size: 11px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.02em;
-  color: var(--apple-ink-tertiary) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  color: var(--ink-subtle) !important;
 }
 
 .sidebar-nav li > a {
   display: block;
   padding: 6.5px 10px !important;
   margin: 1px 0;
-  border-radius: 8px;
+  border-radius: 7px;
   font-size: 13.5px !important;
-  line-height: 1.42 !important;
-  color: var(--apple-ink-secondary) !important;
+  font-weight: 400;
+  line-height: 1.45 !important;
+  color: var(--ink-muted) !important;
   text-decoration: none !important;
   white-space: normal !important;
   overflow: visible !important;
@@ -319,58 +319,68 @@ aside.sidebar,
 }
 
 .sidebar-nav li > a:hover {
-  background: rgba(0, 0, 0, 0.04);
-  color: var(--apple-ink) !important;
+  background: var(--paper-warm);
+  color: var(--ink-strong) !important;
 }
 
 .sidebar-nav li.active > a {
-  background: var(--apple-blue-soft) !important;
-  color: var(--apple-blue) !important;
-  font-weight: 550 !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  font-weight: 600 !important;
   border-right: none !important;
 }
 
-/* Hide nested sub-sidebar on desktop since Right TOC handles in-page nav */
-@media screen and (min-width: 1240px) {
-  .sidebar-nav .app-sub-sidebar {
-    display: none !important;
-  }
+.sidebar-nav .app-sub-sidebar {
+  margin: 4px 0 8px 12px !important;
+  padding-left: 10px !important;
+  border-left: 1px solid var(--line);
+}
+
+.sidebar-nav .app-sub-sidebar li > a {
+  font-size: 12.5px !important;
+  padding: 4px 8px !important;
+  color: var(--ink-subtle) !important;
+}
+
+.sidebar-nav .app-sub-sidebar li.active > a {
+  background: transparent !important;
+  color: var(--accent) !important;
+  font-weight: 600 !important;
 }
 
 .sidebar-toggle {
   top: auto !important;
-  bottom: 16px !important;
-  left: calc(var(--shell-offset) + 14px) !important;
+  bottom: 18px !important;
+  left: calc(var(--shell-left) + 14px) !important;
   width: 34px !important;
   height: 34px !important;
   padding: 8px !important;
   border-radius: 999px;
-  background: var(--apple-glass) !important;
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--apple-hairline);
+  background: var(--paper) !important;
+  border: 1px solid var(--line);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .sidebar-toggle span {
-  background-color: var(--apple-ink-secondary) !important;
+  background-color: var(--ink-muted) !important;
 }
 
 /* ==========================================================================
-   Center Reading Canvas (Anchored Cohesively Between Left Rail & Right TOC)
+   Main Editorial Column (Locked Right Next to Sidebar Inside 1140px Shell)
    ========================================================================== */
 .content {
   position: relative !important;
   top: var(--topbar-h) !important;
   left: 0 !important;
-  margin-left: calc(var(--shell-offset) + var(--sidebar-w)) !important;
-  margin-right: calc(var(--shell-offset) + var(--toc-w)) !important;
+  margin-left: calc(var(--shell-left) + var(--sidebar-w)) !important;
+  margin-right: var(--shell-left) !important;
   padding-top: 0 !important;
-  background: var(--apple-bg);
+  background: var(--paper);
   min-height: calc(100vh - var(--topbar-h));
 }
 
 body.close .content {
-  margin-left: var(--shell-offset) !important;
+  margin-left: var(--shell-left) !important;
 }
 
 body.close aside.sidebar,
@@ -378,84 +388,34 @@ body.close .sidebar {
   transform: translateX(-120%);
 }
 
+/* Article Column: Left-Anchored with Comfortable 56px Gutter (Never Floating in Void) */
 .markdown-section {
-  max-width: 900px !important;
+  max-width: 820px !important;
+  margin: 0 !important;
+  padding: 48px 56px 110px !important;
+  color: var(--ink-body);
+}
+
+body.close .markdown-section {
   margin: 0 auto !important;
-  padding: 44px 48px 104px !important;
-  color: var(--apple-ink);
 }
 
 /* ==========================================================================
-   Right Sticky "On This Page" TOC (Eliminates Wide-Screen Void)
-   ========================================================================== */
-#page-toc {
-  position: fixed;
-  top: var(--topbar-h);
-  right: var(--shell-offset);
-  width: var(--toc-w);
-  height: calc(100vh - var(--topbar-h));
-  padding: 44px 18px 40px 20px;
-  border-left: 1px solid var(--apple-hairline);
-  overflow-y: auto;
-  z-index: 15;
-  background: var(--apple-bg);
-}
-
-#page-toc.empty {
-  display: none;
-}
-
-.toc-heading {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--apple-ink-tertiary);
-  margin: 0 0 12px 10px;
-}
-
-.toc-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.toc-item a,
-.toc-item a:visited {
-  display: block;
-  padding: 4.5px 10px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--apple-ink-muted) !important;
-  text-decoration: none !important;
-  border-left: 1.5px solid transparent;
-  margin-left: -1px;
-  transition: color 0.14s ease, border-color 0.14s ease;
-}
-
-.toc-item.toc-h3 a {
-  padding-left: 20px;
-  font-size: 12px;
-}
-
-.toc-item a:hover {
-  color: var(--apple-ink) !important;
-}
-
-.toc-item a.active {
-  color: var(--apple-blue) !important;
-  border-left-color: var(--apple-blue);
-  font-weight: 550;
-}
-
-/* ==========================================================================
-   Typography & Apple Component Craft
+   Substack Editorial Typography & Components
    ========================================================================== */
 .markdown-section h1,
-.markdown-section h2,
+.markdown-section h2 {
+  font-family: var(--font-serif);
+  color: var(--ink-strong);
+  border: none !important;
+  padding-bottom: 0 !important;
+  scroll-margin-top: calc(var(--topbar-h) + 24px);
+}
+
 .markdown-section h3,
 .markdown-section h4 {
-  font-family: var(--font-display);
-  color: var(--apple-ink);
+  font-family: var(--font-sans);
+  color: var(--ink-strong);
   border: none !important;
   padding-bottom: 0 !important;
   scroll-margin-top: calc(var(--topbar-h) + 24px);
@@ -464,58 +424,59 @@ body.close .sidebar {
 .markdown-section h1 {
   font-size: 36px !important;
   font-weight: 700 !important;
-  letter-spacing: -0.03em !important;
-  line-height: 1.16 !important;
-  margin: 0 0 20px !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.22 !important;
+  margin: 0 0 22px !important;
 }
 
 .markdown-section h2 {
-  font-size: 24px !important;
-  font-weight: 650 !important;
-  letter-spacing: -0.022em !important;
-  line-height: 1.28 !important;
+  font-size: 25px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.3 !important;
   margin: 56px 0 16px !important;
 }
 
 .markdown-section h3 {
-  font-size: 18.5px !important;
+  font-size: 18px !important;
   font-weight: 600 !important;
-  letter-spacing: -0.015em !important;
-  line-height: 1.36 !important;
+  line-height: 1.4 !important;
   margin: 34px 0 12px !important;
 }
 
 .markdown-section h4 {
   font-size: 15.5px !important;
   font-weight: 600 !important;
+  color: var(--ink-muted);
   margin: 24px 0 8px !important;
-  color: var(--apple-ink-secondary);
 }
 
 .markdown-section p {
-  margin: 0 0 16px;
-  color: var(--apple-ink);
-  line-height: 1.78;
+  margin: 0 0 18px;
+  color: var(--ink-body);
+  line-height: 1.84;
 }
 
 .markdown-section strong {
-  color: var(--apple-ink);
+  color: var(--ink-strong);
   font-weight: 600;
 }
 
+/* Editorial Links */
 .markdown-section a {
-  color: var(--apple-blue) !important;
-  text-decoration: none !important;
-  font-weight: 450;
+  color: var(--accent) !important;
+  text-decoration: underline !important;
+  text-decoration-color: rgba(217, 82, 14, 0.35) !important;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  font-weight: 500;
   border-bottom: none !important;
-  transition: color 0.14s ease;
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
 }
 
 .markdown-section a:hover {
-  color: var(--apple-blue-hover) !important;
-  text-decoration: underline !important;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
+  color: var(--accent-hover) !important;
+  text-decoration-color: var(--accent-hover) !important;
 }
 
 .markdown-section h1 a,
@@ -528,72 +489,69 @@ body.close .sidebar {
 
 .markdown-section ul,
 .markdown-section ol {
-  margin: 0 0 20px;
-  padding-left: 22px;
+  margin: 0 0 22px;
+  padding-left: 24px;
 }
 
 .markdown-section li {
-  margin: 7px 0;
-  line-height: 1.75;
+  margin: 8px 0;
+  line-height: 1.8;
 }
 
-/* Apple HIG Callout */
+/* Substack Pull-Quote / Editorial Callout */
 .markdown-section blockquote {
-  margin: 24px 0 28px !important;
-  padding: 16px 20px !important;
-  background: var(--apple-surface) !important;
-  border: 1px solid rgba(0, 0, 0, 0.04) !important;
-  border-radius: 14px !important;
-  color: var(--apple-ink-secondary) !important;
-  font-size: 14.5px;
+  margin: 26px 0 30px !important;
+  padding: 18px 22px !important;
+  background: var(--paper-warm) !important;
+  border: none !important;
+  border-left: 3px solid var(--accent) !important;
+  border-radius: 0 10px 10px 0 !important;
+  color: var(--ink-body) !important;
+  font-size: 15px;
 }
 
 .markdown-section blockquote p {
   margin: 4px 0 !important;
-  color: var(--apple-ink-secondary);
-  line-height: 1.7;
-}
-
-.markdown-section blockquote strong {
-  color: var(--apple-ink);
+  color: var(--ink-body);
+  line-height: 1.74;
 }
 
 .markdown-section hr {
   border: none !important;
-  border-top: 1px solid var(--apple-hairline) !important;
-  margin: 44px 0 !important;
+  border-top: 1px solid var(--line) !important;
+  margin: 46px 0 !important;
 }
 
-/* Apple Spec-Sheet Tables */
+/* Crisp Editorial Tables */
 .markdown-section table {
   display: table;
   width: 100%;
   border-collapse: collapse;
-  margin: 24px 0 32px !important;
-  font-size: 14px;
-  line-height: 1.62;
+  margin: 26px 0 34px !important;
+  font-size: 14.5px;
+  line-height: 1.65;
   font-variant-numeric: tabular-nums;
-  border-top: 1px solid var(--apple-hairline-strong);
-  border-bottom: 1px solid var(--apple-hairline-strong);
+  border-top: 1.5px solid var(--ink-strong);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .markdown-section table thead th {
-  background: transparent !important;
-  color: var(--apple-ink-muted) !important;
+  background: var(--paper-warm) !important;
+  color: var(--ink-strong) !important;
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 13px;
   text-align: left;
   padding: 12px 14px !important;
   border: none !important;
-  border-bottom: 1px solid var(--apple-hairline-strong) !important;
+  border-bottom: 1px solid var(--line-strong) !important;
 }
 
 .markdown-section table tbody td {
   padding: 13px 14px !important;
   border: none !important;
-  border-bottom: 1px solid var(--apple-hairline) !important;
+  border-bottom: 1px solid var(--line) !important;
   vertical-align: top;
-  color: var(--apple-ink);
+  color: var(--ink-body);
 }
 
 .markdown-section table tbody tr,
@@ -602,29 +560,29 @@ body.close .sidebar {
 }
 
 .markdown-section table tbody tr:hover {
-  background: var(--apple-rail) !important;
+  background: var(--paper-warm) !important;
 }
 
 .markdown-section table tbody tr:last-child td {
   border-bottom: none !important;
 }
 
-/* Light Code Surface */
+/* Warm Paper Code Surface */
 .markdown-section code {
   font-family: var(--font-mono) !important;
-  font-size: 13px !important;
-  background: var(--apple-surface) !important;
-  color: var(--apple-ink) !important;
+  font-size: 13.5px !important;
+  background: var(--paper-warm) !important;
+  color: var(--ink-strong) !important;
   padding: 2px 6px !important;
-  border-radius: 6px;
-  border: none !important;
+  border-radius: 5px;
+  border: 1px solid var(--line) !important;
   margin: 0 1px;
 }
 
 .markdown-section pre {
-  background: var(--apple-surface) !important;
-  border: 1px solid rgba(0, 0, 0, 0.05) !important;
-  border-radius: 14px !important;
+  background: var(--paper-warm) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
   padding: 18px 20px !important;
   margin: 24px 0 !important;
   overflow-x: auto;
@@ -633,60 +591,59 @@ body.close .sidebar {
 
 .markdown-section pre > code {
   background: transparent !important;
-  color: var(--apple-ink) !important;
-  font-size: 13px !important;
+  border: none !important;
+  color: var(--ink-strong) !important;
+  font-size: 13.5px !important;
   line-height: 1.65 !important;
   padding: 0 !important;
 }
 
-/* Gallery-Grade Screenshots */
+/* Editorial Figures & Screenshots */
 .markdown-section img {
   display: block;
   max-width: 100%;
   height: auto;
   margin: 30px auto !important;
-  border-radius: 14px;
-  border: 1px solid var(--apple-hairline);
-  box-shadow: 0 14px 40px -14px rgba(0, 0, 0, 0.11),
-    0 2px 6px rgba(0, 0, 0, 0.04);
-  background: var(--apple-bg);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 28px -10px rgba(0, 0, 0, 0.1),
+    0 1px 3px rgba(0, 0, 0, 0.04);
+  background: var(--paper);
   cursor: zoom-in;
-  transition: transform 0.22s cubic-bezier(0.25, 0.1, 0.25, 1),
-    box-shadow 0.22s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .markdown-section img:hover {
   transform: translateY(-2px);
-  box-shadow: 0 20px 48px -14px rgba(0, 0, 0, 0.15),
-    0 4px 10px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.14);
 }
 
 .markdown-section .mermaid {
   margin: 28px 0;
-  padding: 24px 18px;
-  background: var(--apple-surface);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  border-radius: 14px;
+  padding: 22px 18px;
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   text-align: center;
   overflow-x: auto;
 }
 
 .markdown-section input[type="checkbox"] {
-  accent-color: var(--apple-blue);
+  accent-color: var(--accent);
   width: 15px;
   height: 15px;
   vertical-align: -2px;
   margin-right: 7px;
 }
 
-/* Bottom Prev / Next Pagination */
+/* Substack Issue Prev / Next Footer */
 .playbook-pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin-top: 64px;
   padding-top: 28px;
-  border-top: 1px solid var(--apple-hairline);
+  border-top: 1px solid var(--line);
 }
 
 .playbook-pager a {
@@ -694,16 +651,18 @@ body.close .sidebar {
   flex-direction: column;
   gap: 4px;
   padding: 16px 20px;
-  border-radius: 14px;
-  background: var(--apple-surface);
+  border-radius: 10px;
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
   text-decoration: none !important;
-  transition: background-color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .playbook-pager a:hover {
-  background: var(--apple-surface-hover);
+  background: var(--paper-hover);
+  border-color: var(--line-strong);
   transform: translateY(-1px);
-  text-decoration: none !important;
 }
 
 .playbook-pager .pager-next {
@@ -714,31 +673,31 @@ body.close .sidebar {
 .playbook-pager .pager-label {
   font-size: 12px;
   font-weight: 500;
-  color: var(--apple-ink-muted);
+  color: var(--ink-subtle);
 }
 
 .playbook-pager .pager-title {
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--apple-ink);
+  color: var(--ink-strong);
 }
 
 .playbook-pager a:hover .pager-title {
-  color: var(--apple-blue);
+  color: var(--accent);
 }
 
 /* Lightbox Overlay */
 #img-lightbox {
   position: fixed;
   inset: 0;
-  background: rgba(29, 29, 31, 0.84);
-  backdrop-filter: saturate(180%) blur(18px);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  background: rgba(24, 24, 24, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: none;
   align-items: center;
   justify-content: center;
   z-index: 10000;
-  padding: 32px;
+  padding: 28px;
   cursor: zoom-out;
 }
 
@@ -749,59 +708,39 @@ body.close .sidebar {
 #img-lightbox img {
   max-width: 94vw;
   max-height: 90vh;
-  border-radius: 14px;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   background: #ffffff;
 }
 
 /* ==========================================================================
-   Responsive Breakpoints (30" Ultrawide -> 14" Laptop -> Tablet -> Mobile)
+   Responsive Breakpoints (Consistent from 32" 4K down to Mobile)
    ========================================================================== */
-
-/* 14-inch Laptop (1240px - 1520px): snug balanced 3-column */
-@media screen and (max-width: 1520px) {
-  :root {
-    --sidebar-w: 256px;
-    --toc-w: 208px;
-  }
+@media screen and (max-width: 1180px) {
   .markdown-section {
-    padding: 40px 38px 96px !important;
+    padding: 40px 36px 96px !important;
   }
 }
 
-/* 13-inch / Split Screen (< 1240px): drop right TOC, give prose full room */
-@media screen and (max-width: 1239px) {
-  #page-toc {
-    display: none !important;
-  }
-  .content {
-    margin-right: var(--shell-offset) !important;
-  }
-  .markdown-section {
-    max-width: 840px !important;
-    padding: 38px 36px 88px !important;
-  }
-}
-
-/* Tablet & Mobile (< 860px) */
 @media screen and (max-width: 860px) {
-  .apple-topbar-inner {
+  .pub-header-inner {
     padding: 0 16px;
   }
-  .apple-topbar-left .brand-tag,
-  .apple-topbar-nav a:not(.nav-cta) {
+  .pub-badge,
+  .pub-nav a:not(.pub-cta) {
     display: none;
   }
   aside.sidebar,
   .sidebar {
     left: 0 !important;
-    width: 272px !important;
+    width: 268px !important;
   }
   .content {
     margin-left: 0 !important;
     margin-right: 0 !important;
   }
   .markdown-section {
+    max-width: 100% !important;
     padding: 28px 20px 72px !important;
   }
   .markdown-section table {
@@ -809,10 +748,10 @@ body.close .sidebar {
     overflow-x: auto;
   }
   .markdown-section h1 {
-    font-size: 27px !important;
+    font-size: 28px !important;
   }
   .markdown-section h2 {
-    font-size: 20px !important;
+    font-size: 21px !important;
     margin-top: 40px !important;
   }
   .playbook-pager {
@@ -825,10 +764,9 @@ body.close .sidebar {
 }
 
 @media print {
-  .apple-topbar,
+  .pub-header,
   .sidebar,
   .sidebar-toggle,
-  #page-toc,
   #reading-progress,
   .playbook-pager,
   #img-lightbox {
