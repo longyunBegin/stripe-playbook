@@ -6,26 +6,29 @@
   <title>Stripe Playbook · 第一性原理全景手册</title>
   <meta name="description" content="从第一性原理与真实沙盒实测出发的 Stripe 业务与技术全景手册" />
   <link rel="stylesheet" href="//cdn.jsdelivr.net/npm/docsify@5/dist/themes/core.min.css" />
-  <link rel="stylesheet" href="assets/site.css?v=2" />
+  <link rel="stylesheet" href="assets/site.css?v=3" />
 </head>
 <body class="loading">
   <div id="reading-progress" aria-hidden="true"></div>
 
   <header class="apple-topbar">
-    <div class="apple-topbar-left">
-      <a class="apple-topbar-brand" href="#/">Stripe Playbook</a>
-      <span class="brand-tag">First Principles</span>
+    <div class="apple-topbar-inner">
+      <div class="apple-topbar-left">
+        <a class="apple-topbar-brand" href="#/">Stripe Playbook</a>
+        <span class="brand-tag">First Principles</span>
+      </div>
+      <nav class="apple-topbar-nav" aria-label="快捷入口">
+        <a href="#/">全景导航</a>
+        <a href="#/01-主干专栏/00-序章-新手全景实操指南.md">新手序章</a>
+        <a href="#/01-主干专栏/10-商户实战指南-从零跑通Stripe核心业务.md">商户实战</a>
+        <a href="#/02-动态规则与参数基准表.md">2026 基准表</a>
+        <a class="nav-cta" href="https://github.com/longyunBegin/stripe-playbook" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
     </div>
-    <nav class="apple-topbar-nav" aria-label="快捷入口">
-      <a href="#/">全景导航</a>
-      <a href="#/01-主干专栏/00-序章-新手全景实操指南.md">新手序章</a>
-      <a href="#/01-主干专栏/10-商户实战指南-从零跑通Stripe核心业务.md">商户实战</a>
-      <a href="#/02-动态规则与参数基准表.md">2026 基准表</a>
-      <a class="nav-cta" href="https://github.com/longyunBegin/stripe-playbook" target="_blank" rel="noopener">GitHub ↗</a>
-    </nav>
   </header>
 
   <div id="app">正在加载…</div>
+  <aside id="page-toc" class="empty" aria-label="本页目录"></aside>
   <div id="img-lightbox" role="dialog" aria-label="图片放大预览"><img alt="" /></div>
 
   <script>
@@ -50,6 +53,61 @@
       },
       plugins: [
         function playbookEnhancements(hook) {
+          var tocObserver = null;
+
+          // 1. Build Right Sticky "On This Page" TOC from h2/h3
+          hook.doneEach(function () {
+            if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
+            var tocEl = document.getElementById('page-toc');
+            if (!tocEl) return;
+
+            var headings = Array.prototype.slice.call(
+              document.querySelectorAll('.markdown-section h2, .markdown-section h3')
+            );
+
+            if (headings.length < 2) {
+              tocEl.innerHTML = '';
+              tocEl.classList.add('empty');
+              return;
+            }
+
+            tocEl.classList.remove('empty');
+            var html = '<div class="toc-heading">本页目录</div><ul class="toc-list">';
+            headings.forEach(function (h, i) {
+              if (!h.id) h.id = 'sec-' + i;
+              var cls = h.tagName === 'H3' ? 'toc-item toc-h3' : 'toc-item toc-h2';
+              var label = h.textContent.replace(/#$/, '').trim();
+              html += '<li class="' + cls + '"><a href="#' + encodeURIComponent(h.id) + '" data-target="' + h.id + '"></a></li>';
+            });
+            html += '</ul>';
+            tocEl.innerHTML = html;
+
+            var tocLinks = Array.prototype.slice.call(tocEl.querySelectorAll('a'));
+            tocLinks.forEach(function (a, i) {
+              a.textContent = headings[i].textContent.replace(/#$/, '').trim();
+              a.addEventListener('click', function (e) {
+                e.preventDefault();
+                var target = document.getElementById(a.dataset.target);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+            });
+
+            if ('IntersectionObserver' in window) {
+              tocObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting) {
+                    var id = entry.target.id;
+                    tocLinks.forEach(function (a) {
+                      a.classList.toggle('active', a.dataset.target === id);
+                    });
+                  }
+                });
+              }, { rootMargin: '-64px 0px -70% 0px', threshold: 0 });
+              headings.forEach(function (h) { tocObserver.observe(h); });
+            }
+          });
+
+          // 2. Bottom Prev / Next Chapter Navigation
           hook.doneEach(function () {
             var existing = document.querySelector('.playbook-pager');
             if (existing) existing.remove();
@@ -107,6 +165,7 @@
             if (section) section.appendChild(nav);
           });
 
+          // 3. Lightbox Image Zoom
           hook.doneEach(function () {
             var box = document.getElementById('img-lightbox');
             var boxImg = box.querySelector('img');

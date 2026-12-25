@@ -1,7 +1,9 @@
 /* ==========================================================================
-   Stripe Playbook · Apple Editorial & HIG Minimalist Design System
-   First Principles: Achromatic Neutrality · Generous Negative Space
-                     Optical Typography · Frosted Glass Chrome · #0071E3 Accent
+   Stripe Playbook · Apple HIG Responsive 3-Column Editorial Design System
+   Optimized across 13"–14" laptops and 27"–30"+ ultrawide/4K displays:
+   - Centered 1480px architectural shell (no wide chasm between sidebar & text)
+   - Calm Left Chapter Rail + Fluid Reading Column + Right Sticky "On This Page"
+   - Pure Apple neutrals (#1D1D1F / #6E6E73 / #F5F5F7) + #0071E3 accent
    ========================================================================== */
 
 :root {
@@ -14,7 +16,7 @@
   --apple-rail: #fbfbfd;
   --apple-surface: #f5f5f7;
   --apple-surface-hover: #eceef2;
-  --apple-glass: rgba(255, 255, 255, 0.78);
+  --apple-glass: rgba(255, 255, 255, 0.82);
 
   --apple-hairline: rgba(0, 0, 0, 0.08);
   --apple-hairline-strong: rgba(0, 0, 0, 0.14);
@@ -24,9 +26,12 @@
   --apple-blue-soft: rgba(0, 113, 227, 0.08);
   --apple-blue-ring: rgba(0, 113, 227, 0.24);
 
+  /* Responsive 3-column geometry */
+  --shell-max: 1480px;
   --topbar-h: 52px;
-  --sidebar-w: 272px;
-  --measure: 760px;
+  --sidebar-w: 268px;
+  --toc-w: 232px;
+  --shell-offset: max(0px, calc((100vw - var(--shell-max)) / 2));
 
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display",
     "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
@@ -35,16 +40,15 @@
   --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     monospace;
 
-  /* Docsify v5 theme tokens */
+  /* Docsify v5 tokens */
   --theme-color: #0071e3;
   --base-font-family: var(--font-text);
-  --base-font-size: 16.5px;
-  --base-line-height: 1.75;
+  --base-font-size: 16px;
+  --base-line-height: 1.76;
   --base-color: var(--apple-ink);
   --base-background-color: var(--apple-bg);
 }
 
-/* Base */
 *,
 *::before,
 *::after {
@@ -63,8 +67,8 @@ body {
   background: var(--apple-bg);
   color: var(--apple-ink);
   font-family: var(--font-text);
-  font-size: 16.5px;
-  line-height: 1.75;
+  font-size: 16px;
+  line-height: 1.76;
   letter-spacing: -0.008em;
 }
 
@@ -73,7 +77,7 @@ body {
   color: var(--apple-ink);
 }
 
-/* Subtle 1.5px Reading Progress Line */
+/* 1.5px Top Reading Progress Line */
 #reading-progress {
   position: fixed;
   top: 0;
@@ -81,13 +85,13 @@ body {
   height: 1.5px;
   width: 0%;
   background: var(--apple-blue);
-  z-index: 1002;
+  z-index: 1005;
   transition: width 0.08s linear;
   pointer-events: none;
 }
 
 /* ==========================================================================
-   Apple Frosted-Glass Top Bar
+   Frosted-Glass Top Bar (Inner Content Aligned to 1480px Shell)
    ========================================================================== */
 .apple-topbar {
   position: fixed;
@@ -96,14 +100,20 @@ body {
   right: 0;
   height: var(--topbar-h);
   z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
   background: var(--apple-glass);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--apple-hairline);
+}
+
+.apple-topbar-inner {
+  max-width: var(--shell-max);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .apple-topbar-left {
@@ -164,7 +174,6 @@ body {
 .apple-topbar-nav a:hover {
   background: var(--apple-surface);
   color: var(--apple-ink) !important;
-  text-decoration: none !important;
 }
 
 .apple-topbar-nav a.nav-cta,
@@ -178,41 +187,37 @@ body {
   color: var(--apple-blue-hover) !important;
 }
 
-/* Hide Docsify's default GitHub corner if present */
 .github-corner {
   display: none !important;
 }
 
 /* ==========================================================================
-   Sidebar Rail (macOS Settings / Apple Developer Docs Style)
+   Left Sidebar Rail (Pinned to Centered Shell Left Edge on Wide Displays)
    ========================================================================== */
 aside.sidebar,
 .sidebar {
+  position: fixed !important;
   top: var(--topbar-h) !important;
+  left: var(--shell-offset) !important;
   width: var(--sidebar-w) !important;
   height: calc(100vh - var(--topbar-h)) !important;
-  background: var(--apple-rail) !important;
+  background: var(--apple-bg) !important;
   border-right: 1px solid var(--apple-hairline) !important;
-  padding: 16px 0 40px !important;
+  padding: 18px 0 44px !important;
   overflow-y: auto;
+  z-index: 20;
 }
 
-/* Hide duplicate sidebar app-name since topbar owns branding */
 .sidebar .app-name {
   display: none !important;
 }
 
-/* Spotlight-inspired Search Input */
+/* Spotlight-style Search */
 .sidebar .search {
   padding: 0 16px 14px !important;
   margin: 0 !important;
   border-bottom: none !important;
   background: transparent !important;
-}
-
-.sidebar .search .input-wrap {
-  display: flex;
-  align-items: center;
 }
 
 .sidebar .search input[type="search"],
@@ -273,7 +278,6 @@ aside.sidebar,
   line-height: 1.45;
 }
 
-/* Sidebar Navigation */
 .sidebar-nav {
   padding: 2px 12px 28px !important;
 }
@@ -291,17 +295,12 @@ aside.sidebar,
 .sidebar-nav > ul > li > p,
 .sidebar-nav > ul > li > strong {
   display: block;
-  margin: 22px 0 6px !important;
+  margin: 20px 0 6px !important;
   padding: 0 10px;
   font-size: 11px !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em;
   color: var(--apple-ink-tertiary) !important;
-}
-
-.sidebar-nav > ul > li:first-child > a {
-  margin-bottom: 6px;
-  font-weight: 550;
 }
 
 .sidebar-nav li > a {
@@ -331,29 +330,17 @@ aside.sidebar,
   border-right: none !important;
 }
 
-/* Sub-TOC inside active chapter */
-.sidebar-nav .app-sub-sidebar {
-  margin: 4px 0 8px 12px !important;
-  padding-left: 10px !important;
-  border-left: 1px solid var(--apple-hairline);
+/* Hide nested sub-sidebar on desktop since Right TOC handles in-page nav */
+@media screen and (min-width: 1240px) {
+  .sidebar-nav .app-sub-sidebar {
+    display: none !important;
+  }
 }
 
-.sidebar-nav .app-sub-sidebar li > a {
-  font-size: 12.5px !important;
-  padding: 4px 8px !important;
-  color: var(--apple-ink-muted) !important;
-}
-
-.sidebar-nav .app-sub-sidebar li.active > a {
-  background: transparent !important;
-  color: var(--apple-blue) !important;
-}
-
-/* Sidebar Toggle */
 .sidebar-toggle {
   top: auto !important;
   bottom: 16px !important;
-  left: 14px !important;
+  left: calc(var(--shell-offset) + 14px) !important;
   width: 34px !important;
   height: 34px !important;
   padding: 8px !important;
@@ -369,23 +356,100 @@ aside.sidebar,
 }
 
 /* ==========================================================================
-   Main Editorial Canvas (Generous Whitespace, Pure Typography)
+   Center Reading Canvas (Anchored Cohesively Between Left Rail & Right TOC)
    ========================================================================== */
 .content {
+  position: relative !important;
   top: var(--topbar-h) !important;
-  left: var(--sidebar-w) !important;
+  left: 0 !important;
+  margin-left: calc(var(--shell-offset) + var(--sidebar-w)) !important;
+  margin-right: calc(var(--shell-offset) + var(--toc-w)) !important;
   padding-top: 0 !important;
   background: var(--apple-bg);
+  min-height: calc(100vh - var(--topbar-h));
+}
+
+body.close .content {
+  margin-left: var(--shell-offset) !important;
+}
+
+body.close aside.sidebar,
+body.close .sidebar {
+  transform: translateX(-120%);
 }
 
 .markdown-section {
-  max-width: calc(var(--measure) + 96px) !important;
+  max-width: 900px !important;
   margin: 0 auto !important;
-  padding: 56px 48px 112px !important;
+  padding: 44px 48px 104px !important;
   color: var(--apple-ink);
 }
 
-/* Headings — Pure Optical Scale, Zero Clutter Lines */
+/* ==========================================================================
+   Right Sticky "On This Page" TOC (Eliminates Wide-Screen Void)
+   ========================================================================== */
+#page-toc {
+  position: fixed;
+  top: var(--topbar-h);
+  right: var(--shell-offset);
+  width: var(--toc-w);
+  height: calc(100vh - var(--topbar-h));
+  padding: 44px 18px 40px 20px;
+  border-left: 1px solid var(--apple-hairline);
+  overflow-y: auto;
+  z-index: 15;
+  background: var(--apple-bg);
+}
+
+#page-toc.empty {
+  display: none;
+}
+
+.toc-heading {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--apple-ink-tertiary);
+  margin: 0 0 12px 10px;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-item a,
+.toc-item a:visited {
+  display: block;
+  padding: 4.5px 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--apple-ink-muted) !important;
+  text-decoration: none !important;
+  border-left: 1.5px solid transparent;
+  margin-left: -1px;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.toc-item.toc-h3 a {
+  padding-left: 20px;
+  font-size: 12px;
+}
+
+.toc-item a:hover {
+  color: var(--apple-ink) !important;
+}
+
+.toc-item a.active {
+  color: var(--apple-blue) !important;
+  border-left-color: var(--apple-blue);
+  font-weight: 550;
+}
+
+/* ==========================================================================
+   Typography & Apple Component Craft
+   ========================================================================== */
 .markdown-section h1,
 .markdown-section h2,
 .markdown-section h3,
@@ -394,41 +458,42 @@ aside.sidebar,
   color: var(--apple-ink);
   border: none !important;
   padding-bottom: 0 !important;
+  scroll-margin-top: calc(var(--topbar-h) + 24px);
 }
 
 .markdown-section h1 {
-  font-size: 38px !important;
+  font-size: 36px !important;
   font-weight: 700 !important;
-  letter-spacing: -0.032em !important;
-  line-height: 1.15 !important;
-  margin: 0 0 22px !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.16 !important;
+  margin: 0 0 20px !important;
 }
 
 .markdown-section h2 {
-  font-size: 25px !important;
+  font-size: 24px !important;
   font-weight: 650 !important;
-  letter-spacing: -0.024em !important;
-  line-height: 1.26 !important;
-  margin: 64px 0 18px !important;
+  letter-spacing: -0.022em !important;
+  line-height: 1.28 !important;
+  margin: 56px 0 16px !important;
 }
 
 .markdown-section h3 {
-  font-size: 19px !important;
+  font-size: 18.5px !important;
   font-weight: 600 !important;
-  letter-spacing: -0.016em !important;
-  line-height: 1.35 !important;
-  margin: 36px 0 12px !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.36 !important;
+  margin: 34px 0 12px !important;
 }
 
 .markdown-section h4 {
-  font-size: 16px !important;
+  font-size: 15.5px !important;
   font-weight: 600 !important;
-  margin: 26px 0 8px !important;
+  margin: 24px 0 8px !important;
   color: var(--apple-ink-secondary);
 }
 
 .markdown-section p {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   color: var(--apple-ink);
   line-height: 1.78;
 }
@@ -438,7 +503,6 @@ aside.sidebar,
   font-weight: 600;
 }
 
-/* Links — Apple Blue, Subtle Hover Underline */
 .markdown-section a {
   color: var(--apple-blue) !important;
   text-decoration: none !important;
@@ -462,32 +526,30 @@ aside.sidebar,
   text-decoration: none !important;
 }
 
-/* Lists */
 .markdown-section ul,
 .markdown-section ol {
-  margin: 0 0 22px;
+  margin: 0 0 20px;
   padding-left: 22px;
 }
 
 .markdown-section li {
-  margin: 8px 0;
+  margin: 7px 0;
   line-height: 1.75;
 }
 
-/* Apple HIG Callout Box (Soft Neutral Surface, Zero Heavy Borders) */
+/* Apple HIG Callout */
 .markdown-section blockquote {
-  margin: 26px 0 32px !important;
-  padding: 18px 22px !important;
+  margin: 24px 0 28px !important;
+  padding: 16px 20px !important;
   background: var(--apple-surface) !important;
   border: 1px solid rgba(0, 0, 0, 0.04) !important;
-  border-left: 1px solid rgba(0, 0, 0, 0.04) !important;
   border-radius: 14px !important;
   color: var(--apple-ink-secondary) !important;
-  font-size: 15px;
+  font-size: 14.5px;
 }
 
 .markdown-section blockquote p {
-  margin: 5px 0 !important;
+  margin: 4px 0 !important;
   color: var(--apple-ink-secondary);
   line-height: 1.7;
 }
@@ -496,21 +558,19 @@ aside.sidebar,
   color: var(--apple-ink);
 }
 
-/* Quiet Section Divider */
 .markdown-section hr {
   border: none !important;
   border-top: 1px solid var(--apple-hairline) !important;
-  margin: 48px 0 !important;
+  margin: 44px 0 !important;
 }
 
-/* Apple Spec-Sheet Tables (Pure Hairlines, Generous Air, Tabular Numerals) */
+/* Apple Spec-Sheet Tables */
 .markdown-section table {
-  display: block;
+  display: table;
   width: 100%;
-  overflow-x: auto;
   border-collapse: collapse;
-  margin: 28px 0 36px !important;
-  font-size: 14.5px;
+  margin: 24px 0 32px !important;
+  font-size: 14px;
   line-height: 1.62;
   font-variant-numeric: tabular-nums;
   border-top: 1px solid var(--apple-hairline-strong);
@@ -522,16 +582,14 @@ aside.sidebar,
   color: var(--apple-ink-muted) !important;
   font-weight: 600;
   font-size: 12.5px;
-  letter-spacing: 0.01em;
   text-align: left;
-  padding: 13px 16px !important;
+  padding: 12px 14px !important;
   border: none !important;
   border-bottom: 1px solid var(--apple-hairline-strong) !important;
-  white-space: nowrap;
 }
 
 .markdown-section table tbody td {
-  padding: 14px 16px !important;
+  padding: 13px 14px !important;
   border: none !important;
   border-bottom: 1px solid var(--apple-hairline) !important;
   vertical-align: top;
@@ -551,10 +609,10 @@ aside.sidebar,
   border-bottom: none !important;
 }
 
-/* Apple Developer Docs Light Code Surface */
+/* Light Code Surface */
 .markdown-section code {
   font-family: var(--font-mono) !important;
-  font-size: 13.5px !important;
+  font-size: 13px !important;
   background: var(--apple-surface) !important;
   color: var(--apple-ink) !important;
   padding: 2px 6px !important;
@@ -567,8 +625,8 @@ aside.sidebar,
   background: var(--apple-surface) !important;
   border: 1px solid rgba(0, 0, 0, 0.05) !important;
   border-radius: 14px !important;
-  padding: 20px 22px !important;
-  margin: 26px 0 !important;
+  padding: 18px 20px !important;
+  margin: 24px 0 !important;
   overflow-x: auto;
   box-shadow: none !important;
 }
@@ -576,20 +634,20 @@ aside.sidebar,
 .markdown-section pre > code {
   background: transparent !important;
   color: var(--apple-ink) !important;
-  font-size: 13.5px !important;
+  font-size: 13px !important;
   line-height: 1.65 !important;
   padding: 0 !important;
 }
 
-/* Apple Newsroom Image Framing */
+/* Gallery-Grade Screenshots */
 .markdown-section img {
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 34px auto !important;
-  border-radius: 16px;
+  margin: 30px auto !important;
+  border-radius: 14px;
   border: 1px solid var(--apple-hairline);
-  box-shadow: 0 14px 40px -14px rgba(0, 0, 0, 0.12),
+  box-shadow: 0 14px 40px -14px rgba(0, 0, 0, 0.11),
     0 2px 6px rgba(0, 0, 0, 0.04);
   background: var(--apple-bg);
   cursor: zoom-in;
@@ -599,22 +657,20 @@ aside.sidebar,
 
 .markdown-section img:hover {
   transform: translateY(-2px);
-  box-shadow: 0 20px 48px -14px rgba(0, 0, 0, 0.16),
+  box-shadow: 0 20px 48px -14px rgba(0, 0, 0, 0.15),
     0 4px 10px rgba(0, 0, 0, 0.05);
 }
 
-/* Mermaid Diagrams — Matte Apple Surface */
 .markdown-section .mermaid {
-  margin: 32px 0;
-  padding: 26px 20px;
+  margin: 28px 0;
+  padding: 24px 18px;
   background: var(--apple-surface);
   border: 1px solid rgba(0, 0, 0, 0.05);
-  border-radius: 16px;
+  border-radius: 14px;
   text-align: center;
   overflow-x: auto;
 }
 
-/* Checkboxes */
 .markdown-section input[type="checkbox"] {
   accent-color: var(--apple-blue);
   width: 15px;
@@ -623,15 +679,13 @@ aside.sidebar,
   margin-right: 7px;
 }
 
-/* ==========================================================================
-   Bottom Prev / Next Chapter Cards (Apple Minimal Surface)
-   ========================================================================== */
+/* Bottom Prev / Next Pagination */
 .playbook-pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  margin-top: 72px;
-  padding-top: 32px;
+  margin-top: 64px;
+  padding-top: 28px;
   border-top: 1px solid var(--apple-hairline);
 }
 
@@ -639,10 +693,9 @@ aside.sidebar,
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 18px 22px;
+  padding: 16px 20px;
   border-radius: 14px;
   background: var(--apple-surface);
-  border: 1px solid transparent;
   text-decoration: none !important;
   transition: background-color 0.16s ease, transform 0.16s ease;
 }
@@ -665,10 +718,9 @@ aside.sidebar,
 }
 
 .playbook-pager .pager-title {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--apple-ink);
-  letter-spacing: -0.01em;
 }
 
 .playbook-pager a:hover .pager-title {
@@ -703,28 +755,65 @@ aside.sidebar,
 }
 
 /* ==========================================================================
-   Responsive & Clean Print
+   Responsive Breakpoints (30" Ultrawide -> 14" Laptop -> Tablet -> Mobile)
    ========================================================================== */
-@media screen and (max-width: 768px) {
-  .apple-topbar {
+
+/* 14-inch Laptop (1240px - 1520px): snug balanced 3-column */
+@media screen and (max-width: 1520px) {
+  :root {
+    --sidebar-w: 256px;
+    --toc-w: 208px;
+  }
+  .markdown-section {
+    padding: 40px 38px 96px !important;
+  }
+}
+
+/* 13-inch / Split Screen (< 1240px): drop right TOC, give prose full room */
+@media screen and (max-width: 1239px) {
+  #page-toc {
+    display: none !important;
+  }
+  .content {
+    margin-right: var(--shell-offset) !important;
+  }
+  .markdown-section {
+    max-width: 840px !important;
+    padding: 38px 36px 88px !important;
+  }
+}
+
+/* Tablet & Mobile (< 860px) */
+@media screen and (max-width: 860px) {
+  .apple-topbar-inner {
     padding: 0 16px;
   }
-  .apple-topbar-brand .brand-tag,
+  .apple-topbar-left .brand-tag,
   .apple-topbar-nav a:not(.nav-cta) {
     display: none;
   }
-  .content {
+  aside.sidebar,
+  .sidebar {
     left: 0 !important;
+    width: 272px !important;
+  }
+  .content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
   }
   .markdown-section {
-    padding: 32px 20px 72px !important;
+    padding: 28px 20px 72px !important;
+  }
+  .markdown-section table {
+    display: block;
+    overflow-x: auto;
   }
   .markdown-section h1 {
-    font-size: 28px !important;
+    font-size: 27px !important;
   }
   .markdown-section h2 {
-    font-size: 21px !important;
-    margin-top: 44px !important;
+    font-size: 20px !important;
+    margin-top: 40px !important;
   }
   .playbook-pager {
     grid-template-columns: 1fr;
@@ -739,6 +828,7 @@ aside.sidebar,
   .apple-topbar,
   .sidebar,
   .sidebar-toggle,
+  #page-toc,
   #reading-progress,
   .playbook-pager,
   #img-lightbox {
@@ -746,8 +836,7 @@ aside.sidebar,
   }
   .content {
     top: 0 !important;
-    left: 0 !important;
-    position: static !important;
+    margin: 0 !important;
   }
   .markdown-section {
     max-width: 100% !important;
